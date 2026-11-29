@@ -1,5 +1,6 @@
 import { Head, Link, usePage } from '@inertiajs/react';
 import { ArrowRight, Gift, HandHeart, Play, UsersRound } from 'lucide-react';
+import { AdvertiseCallout, AdvertiseLink } from '@/components/pond/advertise-callout';
 import { DuskPondScene, FriendswoodSign } from '@/components/pond/dusk-scene';
 import { useScrollReveal } from '@/components/pond/pond-motion';
 import { PublicNavActions } from '@/components/pond/public-shell';
@@ -155,6 +156,7 @@ export default function Welcome() {
                             <a href="#how-it-works">How It Works</a>
                             <a href="#once-upon-a-pond">Our Story</a>
                             <Link href={pondsIndex()}>The Balls</Link>
+                            <AdvertiseLink />
                         </div>
                         <div className="askupon-nav-actions">
                             <PublicNavActions />
@@ -167,6 +169,15 @@ export default function Welcome() {
                         Connect. Share your world.{' '}
                         <span>Give and receive.</span>
                     </h1>
+                    <div className="hm-boost">
+                        <p className="hm-boost-lead">
+                            Big dreams. Small gifts. Endless ripples.
+                        </p>
+                        <p className="hm-boost-line">
+                            Give someone a little boost starting at just{' '}
+                            <strong>$1</strong>.
+                        </p>
+                    </div>
                     <p className="hm-hero-line">
                         Share something you&rsquo;re dreaming about, or toss
                         someone a ball to help make their day.
@@ -178,10 +189,10 @@ export default function Welcome() {
                     </p>
                     <div className="hm-hero-buttons">
                         <Link
-                            href={pondsIndex()}
+                            href={exploreMembers()}
                             className="hm-btn hm-btn-explore"
                         >
-                            See the Balls <ArrowRight size={18} />
+                            Explore the Pond <ArrowRight size={18} />
                         </Link>
                         <Link href={joinHref} className="hm-btn hm-btn-join">
                             Join the Pond <ArrowRight size={18} />
@@ -226,6 +237,10 @@ export default function Welcome() {
                         </article>
                     ))}
                 </div>
+            </section>
+
+            <section className="hm-advertise" id="advertise">
+                <AdvertiseCallout />
             </section>
 
             <section

@@ -1,6 +1,7 @@
 import { Link, usePage } from '@inertiajs/react';
 import { ArrowRight } from 'lucide-react';
 import type { ReactNode } from 'react';
+import { AdvertiseLink } from '@/components/pond/advertise-callout';
 import { Brand } from '@/components/pond/ui';
 import { dashboard, home, login, register } from '@/routes';
 import { index as pondsIndex } from '@/routes/ponds';
@@ -11,18 +12,23 @@ import { index as pondsIndex } from '@/routes/ponds';
 export function PublicNavActions() {
     const { auth } = usePage().props;
 
-    return auth?.user ? (
-        <Link href={dashboard()} className="askupon-btn askupon-btn-pink">
-            My dashboard <ArrowRight size={16} />
-        </Link>
-    ) : (
+    return (
         <>
-            <Link href={login()} className="askupon-login">
-                Log in
-            </Link>
-            <Link href={register()} className="askupon-btn askupon-btn-pink">
-                Join the Pond <ArrowRight size={16} />
-            </Link>
+            <AdvertiseLink className="hm-advertise-compact" />
+            {auth?.user ? (
+                <Link href={dashboard()} className="askupon-btn askupon-btn-pink">
+                    My dashboard <ArrowRight size={16} />
+                </Link>
+            ) : (
+                <>
+                    <Link href={login()} className="askupon-login">
+                        Log in
+                    </Link>
+                    <Link href={register()} className="askupon-btn askupon-btn-pink">
+                        Join the Pond <ArrowRight size={16} />
+                    </Link>
+                </>
+            )}
         </>
     );
 }

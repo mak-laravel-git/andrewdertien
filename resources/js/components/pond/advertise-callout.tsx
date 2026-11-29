@@ -2,6 +2,7 @@ import { useForm } from '@inertiajs/react';
 import { Send } from 'lucide-react';
 import { useState } from 'react';
 import type { FormEvent } from 'react';
+import { createPortal } from 'react-dom';
 import { Modal } from '@/components/pond/ui';
 import { store } from '@/routes/advertising-inquiries';
 
@@ -113,6 +114,29 @@ function InquiryForm({ onClose }: { onClose: () => void }) {
                 </button>
             </form>
         </Modal>
+    );
+}
+
+/**
+ * The permanent "Advertise" item in the public navigation. It opens the same inquiry form, placed on the
+ * page body so the header's own layering can never hide it.
+ */
+export function AdvertiseLink({ className = '' }: { className?: string }) {
+    const [isOpen, setIsOpen] = useState(false);
+
+    return (
+        <>
+            <button type="button" className={`pond-advertise-link ${className}`} onClick={() => setIsOpen(true)}>
+                Advertise
+            </button>
+            {isOpen &&
+                createPortal(
+                    <div className="pond-portal">
+                        <InquiryForm onClose={() => setIsOpen(false)} />
+                    </div>,
+                    document.body,
+                )}
+        </>
     );
 }
 

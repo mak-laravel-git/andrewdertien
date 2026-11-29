@@ -2816,3 +2816,118 @@ a.cm-name:hover {
         min-height: 130px
     }
 }
+
+/* ── Readability: larger, darker small text, most of all on phones ─────── */
+.pd-public-title p {
+    font-size: 19px;
+    color: #fff
+}
+
+.pd-pond-card-body p {
+    font-size: 16px;
+    line-height: 1.55;
+    color: #26344c
+}
+
+.pd-pond-card-foot small {
+    font-size: 14px;
+    font-weight: 600;
+    color: #34435c
+}
+
+.pd-category {
+    font-size: 13px
+}
+
+.de-section .de-intro,
+.de-section .de-card p,
+.de-section .de-note {
+    font-size: 16.5px;
+    color: #eef3ff
+}
+
+.pond-advertise .pond-advertise-copy p {
+    font-size: 16.5px;
+    color: #14284a
+}
+
+.pond-app .pond-page-heading p {
+    font-size: 15px
+}
+
+.pond-app .pond-muted {
+    font-size: 14px
+}
+
+.pond-app .pond-page-heading p,
+.pond-app .pond-muted,
+.pond-app .pond-person-location,
+.pond-app .pond-app-footer {
+    color: #33425a !important
+}
+
+.pond-app .pond-explore-highlight p {
+    font-size: 15.5px;
+    color: #26344c
+}
+
+.pond-app .pond-person-location {
+    font-size: 13px
+}
+
+.pond-app .pond-person-body h4.pond-person-teaser {
+    font-size: 15px;
+    line-height: 1.5;
+    color: #1f2c44
+}
+
+.pond-app .pond-side-link {
+    font-size: 14px
+}
+
+.pond-app .pond-app-footer {
+    font-size: 13px
+}
+
+.pond-app .wd-details {
+    font-size: 14.5px
+}
+
+.pond-app .wd-details dt,
+.pond-app .wd-card header small {
+    color: #4d5d75
+}
+
+.pond-app .wd-card header small {
+    font-size: 13px
+}
+
+@media (max-width: 420px) {
+
+    .pond-app .pond-btn,
+    .pond-app .pond-btn-primary,
+    .pond-app .pond-btn-light,
+    .pond-app .pond-btn-outline-dark,
+    .pond-app .pond-btn-soft {
+        min-height: 40px;
+        padding: 9px 15px;
+        font-size: 13.5px
+    }
+
+    .pond-app .pond-page-heading .pond-btn {
+        min-height: 38px;
+        font-size: 13px
+    }
+}
+
+.pond-app .pond-filter-chips button {
+    font-size: 13.5px
+}
+
+.pond-app .pond-filter-chips button:not(.active) {
+    color: #33425a
+}
+
+.pond-app .pond-person-name h3 {
+    font-size: 17px
+}
