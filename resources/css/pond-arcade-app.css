@@ -1,0 +1,826 @@
+/*
+ * Ask Upon A Pond · 1980s arcade look for the signed-in app, sign-in pages and admin.
+ * A navy "cabinet" frame (sidebar and top bar) around parchment-coloured screens, with pixel borders,
+ * arcade buttons and pixel headings. Only presentation changes here: markup and behaviour are untouched.
+ */
+
+:root {
+    --rt-paper: #efe4c6;
+    --rt-paper-2: #f7f0dc;
+    --rt-card: #fffaf0;
+    --rt-line: #cdbf94;
+}
+
+/* ── Square corners everywhere: pixel art has no curves ──────────────────── */
+:is(.pond-app, .pd-public) *:not(.pond-advertise-ripple),
+:is(.pond-app, .pd-public) *:not(.pond-advertise-ripple)::before,
+:is(.pond-app, .pd-public) *:not(.pond-advertise-ripple)::after {
+    border-radius: 0 !important;
+}
+
+/* ── Frame ───────────────────────────────────────────────────────────────── */
+:is(.pond-app, .pd-public) {
+    --qp-ink: #1b1a4d;
+    --qp-muted: #4d4878;
+    --qp-purple: #3f3f93;
+    --qp-purple-dark: #2a2a70;
+    --qp-line: var(--rt-line);
+    --qp-soft: var(--rt-paper-2);
+    --e: var(--rt-ink);
+    background: var(--rt-paper);
+    color: var(--rt-ink);
+}
+
+.pond-app .pond-main {
+    background:
+        radial-gradient(rgba(20, 18, 58, 0.07) 1.4px, transparent 1.6px) 0 0 /
+            22px 22px,
+        var(--rt-paper);
+}
+
+.pond-app .pond-sidebar {
+    width: 268px;
+    background: var(--rt-night);
+    border-right: 4px solid var(--rt-purple);
+    color: var(--rt-cream);
+}
+
+.pond-app .pond-sidebar .pond-brand,
+.pond-app .pond-sidebar .pond-brand-text {
+    color: var(--rt-cream);
+}
+
+.pond-app .pond-sidebar-little {
+    margin-bottom: 14px;
+    color: var(--rt-purple);
+    font: 400 9px/1.4 var(--rt-pixel);
+    letter-spacing: 0.06em;
+}
+
+.pond-app .pond-side-link {
+    gap: 12px;
+    padding: 12px 14px 12px 16px;
+    color: var(--rt-cream-dim);
+    font: 400 9px/1.6 var(--rt-pixel);
+    letter-spacing: 0;
+    text-transform: uppercase;
+}
+
+.pond-app .pond-side-link svg {
+    flex: none;
+    width: 18px;
+    height: 18px;
+}
+
+.pond-app .pond-side-link:hover {
+    color: var(--rt-gold);
+    background: rgba(255, 255, 255, 0.05);
+}
+
+.pond-app .pond-side-link.active {
+    color: var(--rt-ink);
+    background: var(--rt-gold);
+    box-shadow:
+        0 -3px 0 0 var(--rt-cream),
+        0 3px 0 0 var(--rt-cream),
+        -3px 0 0 0 var(--rt-cream),
+        3px 0 0 0 var(--rt-cream);
+    margin: 3px;
+}
+
+.pond-app .pond-side-link.active::before {
+    display: none;
+}
+
+.pond-app .pond-sidebar-bottom .pond-side-link {
+    text-transform: uppercase;
+}
+
+.pond-app .pond-side-quote {
+    background: var(--rt-panel);
+    color: var(--rt-cream);
+    box-shadow:
+        0 -3px 0 0 var(--rt-purple),
+        0 3px 0 0 var(--rt-purple),
+        -3px 0 0 0 var(--rt-purple),
+        3px 0 0 0 var(--rt-purple);
+    margin: 3px 3px 16px;
+}
+
+.pond-app .pond-side-quote-star {
+    background: var(--rt-gold);
+    color: var(--rt-ink);
+}
+
+.pond-app .pond-side-quote strong {
+    font: 400 10px/1.6 var(--rt-pixel);
+    text-transform: uppercase;
+    color: var(--rt-gold);
+}
+
+.pond-app .pond-side-quote p {
+    color: var(--rt-cream-dim);
+    font-size: 13px;
+}
+
+.pond-app .pond-side-quote a {
+    color: var(--rt-gold);
+    font: 400 9px/1.6 var(--rt-pixel);
+    text-transform: uppercase;
+}
+
+.pond-app .pond-topbar {
+    background: var(--rt-night-2);
+    border-bottom: 4px solid var(--rt-purple);
+    color: var(--rt-cream);
+}
+
+.pond-app .pond-breadcrumb {
+    color: var(--rt-cream-dim);
+    font: 400 10px/1.5 var(--rt-pixel);
+    text-transform: uppercase;
+}
+
+.pond-app .pond-breadcrumb strong {
+    color: var(--rt-gold);
+    font-weight: 400;
+}
+
+.pond-app .crumb-sep {
+    color: var(--rt-purple);
+}
+
+.pond-app .pond-topbar .pond-icon-btn,
+.pond-app .pond-topbar .pond-menu-toggle {
+    color: var(--rt-cream);
+    background: transparent;
+    border-color: var(--rt-purple);
+}
+
+.pond-app .pond-search-trigger {
+    background: var(--rt-night);
+    border: 3px solid var(--rt-navy);
+    color: var(--rt-cream-dim);
+}
+
+.pond-app .pond-search-trigger kbd {
+    background: var(--rt-navy);
+    color: var(--rt-cream);
+    border: 0;
+}
+
+.pond-app .pond-search-trigger svg {
+    color: var(--rt-gold);
+}
+
+.pond-app-footer {
+    border-top: 4px solid var(--rt-ink);
+    background: transparent;
+    color: var(--rt-muted);
+    font-size: 13px;
+}
+
+.pond-app .pond-page-heading h1 {
+    font: 400 clamp(17px, 2.6vw, 26px) / 1.5 var(--rt-pixel);
+    letter-spacing: 0;
+    text-transform: uppercase;
+    color: var(--rt-ink);
+    text-shadow: 3px 3px 0 var(--rt-gold);
+}
+
+.pond-app .pond-page-heading p {
+    margin-top: 12px;
+    font-size: 18px;
+    color: var(--rt-muted);
+}
+
+.pond-app .pond-page-kicker {
+    color: var(--rt-purple);
+    font: 400 9px/1.6 var(--rt-pixel);
+    letter-spacing: 0.08em;
+}
+
+.pond-app .pond-demo-banner {
+    border: 0;
+    border-bottom: 4px solid var(--rt-ink);
+    background: var(--rt-gold);
+    color: var(--rt-ink);
+    font: 400 9px/1.8 var(--rt-pixel);
+    text-transform: uppercase;
+}
+
+/* ── Panels: parchment cards with a pixel outline ────────────────────────── */
+:is(.pond-app, .pd-public) .pond-panel,
+:is(.pond-app, .pd-public) .pond-step,
+:is(.pond-app, .pd-public) .pond-member-mini,
+:is(.pond-app, .pd-public) .pond-mini-stat,
+:is(.pond-app, .pd-public) .pond-feed-card,
+:is(.pond-app, .pd-public) .pond-empty,
+:is(.pond-app, .pd-public) .pond-person-card,
+:is(.pond-app, .pd-public) .pond-ball-card,
+:is(.pond-app, .pd-public) .pond-spark-card,
+:is(.pond-app, .pd-public) .pond-connections-safety,
+:is(.pond-app, .pd-public) .pond-messages-card,
+:is(.pond-app, .pd-public) .pond-popover,
+:is(.pond-app, .pd-public) .pond-daily-quote,
+:is(.pond-app, .pd-public) .pond-composer-input,
+:is(.pond-app, .pd-public) .pond-profile-completeness,
+:is(.pond-app, .pd-public) .pond-give-choice,
+:is(.pond-app, .pd-public) .pond-category-section,
+:is(.pond-app, .pd-public) .pond-community-section,
+:is(.pond-app, .pd-public) .pond-save-bar,
+:is(.pond-app, .pd-public) .pd-pond-card,
+:is(.pond-app, .pd-public) .pd-pond-detail,
+:is(.pond-app, .pd-public) .pd-summary,
+:is(.pond-app, .pd-public) .pd-notice,
+:is(.pond-app, .pd-public) .tb-recipient,
+:is(.pond-app, .pd-public) .tb-ball,
+:is(.pond-app, .pd-public) .tb-amount,
+:is(.pond-app, .pd-public) .tb-other,
+:is(.pond-app, .pd-public) .tb-search,
+:is(.pond-app, .pd-public) .tb-blocked,
+:is(.pond-app, .pd-public) .cm-picker,
+:is(.pond-app, .pd-public) .cm-aside-card,
+:is(.pond-app, .pd-public) .po-banner,
+:is(.pond-app, .pd-public) .wd-card,
+:is(.pond-app, .pd-public) .pp-card,
+:is(.pond-app, .pd-public) .pp-story,
+:is(.pond-app, .pd-public) .askupon-step,
+:is(.pond-app, .pd-public) .pd-member-card,
+:is(.pond-app, .pd-public) .pd-table-wrap,
+:is(.pond-app, .pd-public) .pond-admin-table-wrap,
+:is(.pond-app, .pd-public) .de-card {
+    border: 0;
+    background: var(--rt-card);
+    color: var(--rt-ink);
+    box-shadow:
+        0 -4px 0 0 var(--e),
+        0 4px 0 0 var(--e),
+        -4px 0 0 0 var(--e),
+        4px 0 0 0 var(--e);
+    margin-block: 4px;
+}
+
+:is(.pond-app, .pd-public) .pond-panel,
+:is(.pond-app, .pd-public) .pond-feed-card,
+:is(.pond-app, .pd-public) .pond-person-card,
+:is(.pond-app, .pd-public) .pd-pond-card,
+:is(.pond-app, .pd-public) .pond-ball-card,
+:is(.pond-app, .pd-public) .pond-mini-stat {
+    box-shadow:
+        0 -4px 0 0 var(--e),
+        0 4px 0 0 var(--e),
+        -4px 0 0 0 var(--e),
+        4px 0 0 0 var(--e),
+        8px 8px 0 0 rgba(20, 18, 58, 0.22);
+}
+
+:is(.pond-app, .pd-public) .pond-popover {
+    background: var(--rt-cream);
+    z-index: 70;
+}
+
+:is(.pond-app, .pd-public) .pond-person-card:hover,
+:is(.pond-app, .pd-public) .pd-pond-card:hover,
+:is(.pond-app, .pd-public) .pond-ball-card:hover {
+    transform: translateY(-4px);
+}
+
+/* The big dark feature banners stay dark, with the arcade gold outline. */
+:is(.pond-app, .pd-public) .pond-dashboard-hero,
+:is(.pond-app, .pd-public) .pond-balls-hero,
+:is(.pond-app, .pd-public) .pond-connections-banner,
+:is(.pond-app, .pd-public) .pond-explore-highlight,
+:is(.pond-app, .pd-public) .pp-hero,
+:is(.pond-app, .pd-public) .pond-final-cta {
+    --e: var(--rt-gold);
+    border: 0;
+    background: var(--rt-night-2);
+    color: var(--rt-cream);
+    box-shadow:
+        0 -4px 0 0 var(--e),
+        0 4px 0 0 var(--e),
+        -4px 0 0 0 var(--e),
+        4px 0 0 0 var(--e);
+    margin-block: 4px;
+}
+
+:is(.pond-app, .pd-public) .pond-dashboard-hero h2,
+:is(.pond-app, .pd-public) .pond-balls-hero h2,
+:is(.pond-app, .pd-public) .pond-dashboard-hero-text h2 {
+    font-family: var(--rt-serif);
+    font-style: italic;
+    font-weight: 700;
+    color: var(--rt-cream);
+}
+
+:is(.pond-app, .pd-public) .pond-dashboard-hero h2 em,
+:is(.pond-app, .pd-public) .pond-dashboard-hero-text h2 em {
+    color: var(--rt-gold);
+}
+
+:is(.pond-app, .pd-public) .pond-dashboard-hero p,
+:is(.pond-app, .pd-public) .pond-balls-hero p {
+    color: var(--rt-cream-dim);
+    font-size: 17px;
+}
+
+:is(.pond-app, .pd-public) .pond-dashboard-hero img,
+:is(.pond-app, .pd-public) .pond-balls-hero img,
+:is(.pond-app, .pd-public) .pond-feature-ball img,
+:is(.pond-app, .pd-public) .pd-pond-art img {
+    image-rendering: pixelated;
+}
+
+/* ── Arcade buttons ──────────────────────────────────────────────────────── */
+:is(.pond-app, .pd-public) .pond-btn {
+    --btn: var(--rt-orange);
+    --btn-dark: #a23a22;
+    --e: var(--rt-ink);
+    min-height: 46px;
+    margin: 4px;
+    padding: 13px 18px;
+    border: 0;
+    background: var(--btn);
+    color: #fff8e4;
+    font: 400 10px/1.5 var(--rt-pixel);
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+    box-shadow:
+        0 -4px 0 0 var(--e),
+        0 4px 0 0 var(--e),
+        -4px 0 0 0 var(--e),
+        4px 0 0 0 var(--e),
+        inset -4px -4px 0 0 var(--btn-dark),
+        inset 4px 4px 0 0 rgba(255, 255, 255, 0.22);
+    transition:
+        transform 0.08s steps(2),
+        filter 0.15s;
+}
+
+:is(.pond-app, .pd-public) .pond-btn:hover {
+    filter: brightness(1.1);
+    transform: none;
+    background: var(--btn);
+}
+
+:is(.pond-app, .pd-public) .pond-btn:active {
+    transform: translateY(3px);
+}
+
+:is(.pond-app, .pd-public) .pond-btn:disabled,
+:is(.pond-app, .pd-public) .pond-btn[disabled] {
+    filter: grayscale(0.7);
+    opacity: 0.55;
+}
+
+:is(.pond-app, .pd-public) .pond-btn-primary {
+    --btn: var(--rt-orange);
+    --btn-dark: #a23a22;
+    color: #fff8e4;
+}
+
+:is(.pond-app, .pd-public) .pond-btn-glow {
+    --btn: var(--rt-gold);
+    --btn-dark: #b98a1e;
+    color: var(--rt-ink);
+}
+
+:is(.pond-app, .pd-public) .pond-btn-light,
+:is(.pond-app, .pd-public) .pond-btn-soft,
+:is(.pond-app, .pd-public) .pond-btn-outline-dark {
+    --btn: var(--rt-paper-2);
+    --btn-dark: #d8c999;
+    color: var(--rt-ink);
+}
+
+:is(.pond-app, .pd-public) .pond-btn-ghost-white {
+    --e: var(--rt-cream);
+    --btn: var(--rt-night-2);
+    --btn-dark: #0e0d2e;
+    color: var(--rt-cream);
+}
+
+:is(.pond-app, .pd-public) .pd-btn-small {
+    min-height: 38px;
+    padding: 10px 12px;
+    font-size: 9px;
+}
+
+:is(.pond-app, .pd-public) .pond-wide {
+    width: calc(100% - 8px);
+}
+
+/* Small round icon buttons become square pixel buttons. */
+:is(.pond-app, .pd-public) .pond-icon-btn {
+    border: 3px solid var(--rt-ink);
+    background: var(--rt-card);
+    color: var(--rt-ink);
+}
+
+:is(.pond-app, .pd-public) .pond-icon-btn:hover {
+    background: var(--rt-gold);
+    transform: none;
+}
+
+/* ── Forms ───────────────────────────────────────────────────────────────── */
+:is(.pond-app, .pd-public)
+    :is(
+        input[type='text'],
+        input[type='email'],
+        input[type='password'],
+        input[type='number'],
+        input[type='url'],
+        input[type='tel'],
+        input[type='search'],
+        input[type='date'],
+        textarea,
+        select
+    ),
+:is(.pond-app, .pd-public) .pond-input,
+:is(.pond-app, .pd-public) .pond-textarea {
+    border: 3px solid var(--rt-ink);
+    background: #fffdf6;
+    color: var(--rt-ink);
+    font-size: 16px;
+}
+
+:is(.pond-app, .pd-public) :is(input, textarea, select):focus-visible {
+    outline: 3px dashed var(--rt-orange);
+    outline-offset: 2px;
+}
+
+/* Inputs that sit inside their own bordered wrapper keep a single border. */
+:is(.pond-app, .pd-public) .pond-search-field input,
+:is(.pond-app, .pd-public) .pond-inline-search input,
+:is(.pond-app, .pd-public) .pond-composer-input input,
+:is(.pond-app, .pd-public) .pond-comment-input input,
+:is(.pond-app, .pd-public) .tb-search input,
+:is(.pond-app, .pd-public) .tb-other input,
+:is(.pond-app, .pd-public) .pond-chat-send input,
+:is(.pond-app, .pd-public) .pond-amount-row input {
+    border: 0;
+    background: transparent;
+}
+
+:is(.pond-app, .pd-public) .pond-search-field,
+:is(.pond-app, .pd-public) .pond-inline-search,
+:is(.pond-app, .pd-public) .pond-comment-input,
+:is(.pond-app, .pd-public) .pond-chat-send {
+    border: 3px solid var(--rt-ink);
+    background: #fffdf6;
+    box-shadow: none;
+}
+
+:is(.pond-app, .pd-public) .pond-form-label,
+:is(.pond-app, .pd-public) label {
+    color: var(--rt-ink);
+}
+
+:is(.pond-app, .pd-public) .pond-form-note,
+:is(.pond-app, .pd-public) .tb-fee-note,
+:is(.pond-app, .pd-public) .fl-example,
+:is(.pond-app, .pd-public) .po-total,
+:is(.pond-app, .pd-public) .pond-toggle-line {
+    border: 3px solid var(--rt-line);
+    background: var(--rt-paper-2);
+    color: var(--rt-ink);
+}
+
+/* ── Chips, tags and statuses ────────────────────────────────────────────── */
+:is(.pond-app, .pd-public) .pond-tag,
+:is(.pond-app, .pd-public) .pd-category,
+:is(.pond-app, .pd-public) .pd-status,
+:is(.pond-app, .pd-public) .po-status,
+:is(.pond-app, .pd-public) .pond-admin-status,
+:is(.pond-app, .pd-public) .pond-mode-badge,
+:is(.pond-app, .pd-public) .pond-verified-pill,
+:is(.pond-app, .pd-public) .ac-pill {
+    border: 3px solid var(--rt-ink);
+    font-family: var(--rt-pixel);
+    font-size: 8px;
+    line-height: 1.5;
+    letter-spacing: 0;
+    text-transform: uppercase;
+}
+
+:is(.pond-app, .pd-public) .pond-filter-chips button {
+    border: 3px solid var(--rt-ink);
+    background: var(--rt-card);
+    color: var(--rt-ink);
+    font: 400 9px/1.4 var(--rt-pixel);
+    text-transform: uppercase;
+}
+
+:is(.pond-app, .pd-public) .pond-filter-chips button.active,
+:is(.pond-app, .pd-public) .pond-filter-chips button[aria-pressed='true'],
+:is(.pond-app, .pd-public) .pond-filter-chips button.is-active {
+    background: var(--rt-gold);
+}
+
+:is(.pond-app, .pd-public) .pond-progress {
+    border: 3px solid var(--rt-ink);
+    background: var(--rt-paper-2);
+}
+
+:is(.pond-app, .pd-public) .pond-progress-inner {
+    background: repeating-linear-gradient(
+        90deg,
+        var(--rt-teal) 0 10px,
+        #4a9e88 10px 12px
+    );
+}
+
+/* ── Tables ──────────────────────────────────────────────────────────────── */
+:is(.pond-app, .pd-public) .pd-table th,
+:is(.pond-app, .pd-public) .pond-admin-table th {
+    background: var(--rt-paper-2);
+    color: var(--rt-ink);
+    font: 400 9px/1.5 var(--rt-pixel);
+    letter-spacing: 0;
+    text-transform: uppercase;
+    border-bottom: 3px solid var(--rt-ink);
+}
+
+:is(.pond-app, .pd-public) .pd-table td,
+:is(.pond-app, .pd-public) .pond-admin-table td {
+    border-color: var(--rt-line);
+}
+
+:is(.pond-app, .pd-public) .pd-table tr:hover td,
+:is(.pond-app, .pd-public) .pond-admin-table tr:hover td {
+    background: #f6edd0;
+}
+
+/* ── Headings inside content ─────────────────────────────────────────────── */
+:is(.pond-app, .pd-public) .pond-panel-header h2,
+:is(.pond-app, .pd-public) .pond-panel-header h3,
+:is(.pond-app, .pd-public) .pd-section > h2 {
+    font: 400 12px/1.7 var(--rt-pixel);
+    letter-spacing: 0;
+    text-transform: uppercase;
+}
+
+:is(.pond-app, .pd-public) .pond-muted,
+:is(.pond-app, .pd-public) .pond-muted {
+    color: var(--rt-muted);
+}
+
+/* ── Links inside content ────────────────────────────────────────────────── */
+:is(.pond-app, .pd-public) .pond-content a:not([class]) {
+    color: #2a2a8a;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+/* ── Sign-in and registration ────────────────────────────────────────────── */
+.pond-auth {
+    background: linear-gradient(180deg, var(--rt-night) 0%, #1c1a58 100%);
+    color: var(--rt-cream);
+}
+
+.pond-auth::before {
+    inset: 0 auto auto 0;
+    width: 4px;
+    height: 4px;
+    opacity: 1;
+    background: transparent;
+    box-shadow:
+        64px 120px 0 #f1e6c8,
+        180px 60px 0 #e8b84a,
+        320px 150px 0 #f1e6c8,
+        460px 90px 0 #86a8d8,
+        590px 40px 0 #f1e6c8,
+        720px 170px 0 #e8b84a,
+        860px 70px 0 #f1e6c8,
+        980px 130px 0 #86a8d8,
+        1100px 50px 0 #f1e6c8,
+        1240px 160px 0 #e8b84a,
+        120px 360px 0 #86a8d8,
+        260px 430px 0 #f1e6c8,
+        1180px 400px 0 #e8b84a,
+        1320px 330px 0 #f1e6c8,
+        40px 560px 0 #e8b84a;
+}
+
+.pond-auth-orb {
+    display: none;
+}
+
+.pond-auth-scene {
+    width: min(100%, 440px);
+    height: auto;
+    margin-top: -8px;
+}
+
+.pond-auth-card {
+    --e: var(--rt-gold);
+    border: 0;
+    background: var(--rt-cream);
+    color: var(--rt-ink);
+    box-shadow:
+        0 -4px 0 0 var(--e),
+        0 4px 0 0 var(--e),
+        -4px 0 0 0 var(--e),
+        4px 0 0 0 var(--e),
+        10px 10px 0 0 rgba(0, 0, 0, 0.4);
+}
+
+.pond-auth-head h1 {
+    font: 400 17px/1.6 var(--rt-pixel);
+    letter-spacing: 0;
+    text-transform: uppercase;
+    color: var(--rt-ink);
+}
+
+.pond-auth-head p {
+    font-size: 16px;
+    color: var(--rt-muted);
+}
+
+.pond-auth .pond-eyebrow,
+.pond-auth .pond-step-pill {
+    background: var(--rt-purple);
+    color: var(--rt-cream);
+    border: 0;
+    font: 400 9px/1.5 var(--rt-pixel);
+    text-transform: uppercase;
+}
+
+.pond-auth-tagline {
+    color: var(--rt-cream-dim);
+    font-size: 16px;
+}
+
+.pond-auth-tagline strong {
+    color: var(--rt-cream);
+    font-family: var(--rt-serif);
+    font-style: italic;
+    font-size: 21px;
+    letter-spacing: 0;
+}
+
+.pond-auth-tagline em {
+    background: none;
+    color: var(--rt-pink);
+    font-family: inherit;
+    font-size: 1em;
+    letter-spacing: 0;
+    -webkit-text-fill-color: currentColor;
+}
+
+.pond-auth input[data-slot='input'] {
+    border: 3px solid var(--rt-ink);
+    background: #fffdf6;
+    color: var(--rt-ink);
+}
+
+.pond-auth button[type='submit'],
+.pond-auth
+    button[data-slot='button']:not([data-variant='ghost']):not(
+        [data-variant='link']
+    ) {
+    min-height: 48px;
+    border: 0;
+    background: var(--rt-orange);
+    color: #fff8e4;
+    font: 400 11px/1.5 var(--rt-pixel);
+    text-transform: uppercase;
+    box-shadow:
+        0 -4px 0 0 var(--rt-ink),
+        0 4px 0 0 var(--rt-ink),
+        -4px 0 0 0 var(--rt-ink),
+        4px 0 0 0 var(--rt-ink),
+        inset -4px -4px 0 0 #a23a22,
+        inset 4px 4px 0 0 rgba(255, 255, 255, 0.22);
+}
+
+.pond-auth button[type='submit']:hover {
+    filter: brightness(1.1);
+}
+
+.pond-auth a {
+    color: #2a2a8a;
+}
+
+.pond-auth-card a:not([class]) {
+    font-weight: 700;
+}
+
+/* ── The public Balls pages (/ponds) ─────────────────────────────────────── */
+.pd-public .pd-public-header,
+.pd-public-header {
+    background: var(--rt-night);
+    border-bottom: 4px solid var(--rt-purple);
+}
+
+/* Dark feature banners keep light text on the navy. */
+:is(.pond-app, .pd-public) .pond-explore-highlight h2,
+:is(.pond-app, .pd-public) .pond-explore-highlight h3 {
+    font-family: var(--rt-serif);
+    font-style: italic;
+    color: var(--rt-cream);
+}
+
+:is(.pond-app, .pd-public) .pond-explore-highlight p,
+:is(.pond-app, .pd-public) .pond-connections-banner p {
+    color: var(--rt-cream-dim);
+}
+
+:is(.pond-app, .pd-public) .pond-explore-highlight .pond-eyebrow,
+:is(.pond-app, .pd-public) .pond-connections-banner .pond-eyebrow,
+:is(.pond-app, .pd-public) .pond-dashboard-hero .pond-hero-label {
+    color: var(--rt-gold);
+}
+
+/* Phones: keep arcade buttons compact. */
+@media (max-width: 480px) {
+    .pond-app .pond-btn,
+    .pond-app .pond-btn-primary,
+    .pond-app .pond-btn-light,
+    .pond-app .pond-btn-outline-dark,
+    .pond-app .pond-btn-soft {
+        min-height: 44px;
+        padding: 11px 12px;
+        font-size: 9px;
+    }
+}
+
+/* The ball arcs into the pond while checkout opens. */
+.tb-tossing {
+    margin: 14px 0 6px;
+    padding: 10px 10px 14px;
+    background: var(--rt-night-2);
+    box-shadow:
+        0 -4px 0 0 var(--rt-gold),
+        0 4px 0 0 var(--rt-gold),
+        -4px 0 0 0 var(--rt-gold),
+        4px 0 0 0 var(--rt-gold);
+}
+
+.tb-tossing .rt-scene {
+    max-height: 150px;
+}
+
+.tb-tossing p {
+    margin: 8px 0 0;
+    text-align: center;
+    font: 400 9px/1.6 var(--rt-pixel);
+    text-transform: uppercase;
+    color: var(--rt-gold);
+    animation: rt-blink 1s steps(1) infinite;
+}
+
+/* ── Public pages built on the shared shell (/ponds and friends) ─────────── */
+.pd-public {
+    --e: var(--rt-ink);
+}
+
+.pd-public.rt-page {
+    background:
+        radial-gradient(rgba(20, 18, 58, 0.07) 1.4px, transparent 1.6px) 0 0 /
+            22px 22px,
+        var(--rt-paper);
+    color: var(--rt-ink);
+}
+
+.pd-public .pd-public-header {
+    background: linear-gradient(180deg, var(--rt-night) 0%, #1c1a58 100%);
+    border-bottom: 4px solid var(--rt-purple);
+    color: var(--rt-cream);
+}
+
+.pd-public .pd-public-title h1 {
+    font: 400 clamp(20px, 4.4vw, 34px) / 1.4 var(--rt-pixel);
+    letter-spacing: 0;
+    text-transform: uppercase;
+    color: var(--rt-gold);
+    text-shadow: 3px 3px 0 var(--rt-ink);
+}
+
+.pd-public .pd-public-title p {
+    font-size: 19px;
+    color: var(--rt-cream);
+}
+
+.pd-public .askupon-footer {
+    background: var(--rt-night);
+    border-top: 4px solid var(--rt-purple);
+    color: var(--rt-cream-dim);
+}
+
+.pd-public .askupon-footer a,
+.pd-public .askupon-footer .pond-brand {
+    color: var(--rt-cream);
+}
+
+.pd-public .askupon-footer a:hover {
+    color: var(--rt-gold);
+}
+
+.pond-auth .pond-brand,
+.pond-auth .pond-brand-text,
+.pond-auth .pond-brand-ask,
+.pond-auth .pond-brand em {
+    color: var(--rt-cream);
+}

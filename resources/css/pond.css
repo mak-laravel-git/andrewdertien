@@ -5845,8 +5845,7 @@
 
 .pond-app .pond-muted,
 .pond-app .pond-page-heading p,
-.pond-app .pond-breadcrumb,
-.pond-app .pond-side-link,
+.pond-app .pond-breadcrumb-old,
 .pond-app .pond-feed-meta div span,
 .pond-app .pond-feed-meta small,
 .pond-app .pond-person-location,
@@ -5874,16 +5873,6 @@
     letter-spacing: .08em;
     color: #0062ef;
     opacity: 1
-}
-
-.pond-app .pond-side-link {
-    font-size: 13px;
-    color: #3f4f68
-}
-
-.pond-app .pond-side-link.active {
-    color: #0041a7;
-    background: #e8f2fb
 }
 
 .pond-app .pond-btn {

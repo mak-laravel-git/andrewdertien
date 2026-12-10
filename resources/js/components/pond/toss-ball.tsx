@@ -12,6 +12,7 @@ import { formatMoney, PondArt } from '@/components/pond/commerce';
 import type { PondCard } from '@/components/pond/commerce';
 import { feeBreakdown, plainDollars } from '@/components/pond/fees';
 import { useFeeRules, usePaymentMode } from '@/components/pond/payment-mode';
+import { ArcadePondScene } from '@/components/pond/pixel-art';
 import { Avatar, hueFor, Modal } from '@/components/pond/ui';
 import memberCheckout from '@/routes/member/checkout';
 
@@ -455,6 +456,13 @@ export function TossBallModal({
                             not be charged.
                         </span>
                     )}
+                </div>
+            )}
+
+            {isRedirecting && (
+                <div className="tb-tossing" role="status">
+                    <ArcadePondScene />
+                    <p>Tossing your ball into the pond&hellip;</p>
                 </div>
             )}
 

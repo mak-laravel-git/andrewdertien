@@ -43,7 +43,7 @@ export default function ProfileEdit({ profile, interestOptions }: { profile: Edi
                     <div className="pond-profile-left">
                         <div className="pond-profile-cover">
                             <div className="pond-profile-cover-orb">
-                                <img src="/quantum/images/ball-5000.png" alt="" />
+                                <img src="/askupon/balls/golf-purple.svg" alt="" />
                             </div>
                         </div>
                         <div className="pond-profile-card">

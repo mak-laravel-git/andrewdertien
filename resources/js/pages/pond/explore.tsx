@@ -72,8 +72,8 @@ export default function Explore({ members, filters }: Props) {
                         <p>Meet the people who make our community feel like home.</p>
                     </div>
                     <div className="pond-explore-orbs">
-                        <img src="/quantum/images/ball-1000.png" alt="" />
-                        <img src="/quantum/images/ball-10.png" alt="" />
+                        <img src="/askupon/balls/golf-pink.svg" alt="" />
+                        <img src="/askupon/balls/golf-blue.svg" alt="" />
                     </div>
                 </div>
 

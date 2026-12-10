@@ -35,7 +35,7 @@ export function PublicNavActions() {
 
 export function PublicShell({ title, intro, children }: { title: string; intro?: string; children: ReactNode }) {
     return (
-        <div className="pond-home askupon-home pd-public">
+        <div className="pond-home askupon-home pd-public rt-page">
             <header className="pd-public-header">
                 <nav className="askupon-nav">
                     <Brand dark />

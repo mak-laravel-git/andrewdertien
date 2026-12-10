@@ -31,6 +31,12 @@ export default defineConfig({
                 bunny('Caveat', {
                     weights: [600, 700],
                 }),
+                bunny('Press Start 2P', {
+                    weights: [400],
+                }),
+                bunny('VT323', {
+                    weights: [400],
+                }),
             ],
         }),
         inertia(),

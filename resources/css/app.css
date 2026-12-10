@@ -8,6 +8,8 @@
 @import './pond-home.css';
 @import './pond-profile.css';
 @import './pond-motion.css';
+@import './pond-arcade.css';
+@import './pond-arcade-app.css';
 
 @source '../views';
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
