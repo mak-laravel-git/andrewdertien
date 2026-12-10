@@ -746,6 +746,47 @@
     }
 }
 
+/* Phones & small tablets: page headings stack so the title and copy keep the
+   full width, with the action button underneath. */
+@media (max-width: 640px) {
+    .pond-app .pond-page-heading {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 14px;
+    }
+
+    .pond-app .pond-page-heading > .pond-btn,
+    .pond-app .pond-page-heading > a.pond-btn,
+    .pond-app .pond-page-heading > button.pond-btn {
+        align-self: flex-start;
+    }
+}
+
+/* Long pixel-font button labels wrap instead of spilling out of the button. */
+@media (max-width: 480px) {
+    .pond-app .pond-btn,
+    .pond-auth .pond-btn,
+    .pond-auth-card button {
+        white-space: normal;
+        line-height: 1.5;
+        text-align: center;
+    }
+}
+
+/* Small phones: the decorative balls squeeze the Explore banner copy. */
+@media (max-width: 480px) {
+    .pond-app .pond-explore-orbs {
+        display: none;
+    }
+}
+
+/* Messages: the thread list alone should not force a tall empty card. */
+@media (max-width: 1020px) {
+    .pond-app .ms-card:not(.ms-has-active) {
+        min-height: 0;
+    }
+}
+
 /* The ball arcs into the pond while checkout opens. */
 .tb-tossing {
     margin: 14px 0 6px;

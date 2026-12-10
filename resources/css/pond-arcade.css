@@ -307,6 +307,14 @@
     }
 }
 
+/* Very narrow phones: brand + Advertise + dashboard button no longer fit on one
+   row. The Advertise callout is still on the page itself. */
+@media (max-width: 360px) {
+    .rt-nav .hm-advertise-compact {
+        display: none;
+    }
+}
+
 .rt-page .hm-nav-links a,
 .rt-page .hm-nav-links .pond-advertise-link,
 .rt-page .askupon-nav-actions .pond-advertise-link,
