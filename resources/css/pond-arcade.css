@@ -22,24 +22,22 @@
     --rt-term: 'VT323', ui-monospace, 'Courier New', monospace;
     --rt-serif: 'Fraunces', Georgia, 'Times New Roman', serif;
     --rt-sans: 'DM Sans', 'Instrument Sans', system-ui, sans-serif;
-    --rt-cursor: polygon(
-        0 0,
-        40% 0,
-        40% 14%,
-        60% 14%,
-        60% 28%,
-        80% 28%,
-        80% 42%,
-        100% 42%,
-        100% 58%,
-        80% 58%,
-        80% 72%,
-        60% 72%,
-        60% 86%,
-        40% 86%,
-        40% 100%,
-        0 100%
-    );
+    --rt-cursor: polygon(0 0,
+            40% 0,
+            40% 14%,
+            60% 14%,
+            60% 28%,
+            80% 28%,
+            80% 42%,
+            100% 42%,
+            100% 58%,
+            80% 58%,
+            80% 72%,
+            60% 72%,
+            60% 86%,
+            40% 86%,
+            40% 100%,
+            0 100%);
 }
 
 /* ── Pixel-corner border: four offset shadows leave the corners notched, like a sprite ── */
@@ -215,11 +213,9 @@
     inset: 0;
     z-index: 60;
     pointer-events: none;
-    background: repeating-linear-gradient(
-        0deg,
-        rgba(0, 0, 0, 0.14) 0 1px,
-        transparent 1px 3px
-    );
+    background: repeating-linear-gradient(0deg,
+            rgba(0, 0, 0, 0.14) 0 1px,
+            transparent 1px 3px);
     opacity: 0.5;
 }
 
@@ -238,12 +234,10 @@
     position: relative;
     isolation: isolate;
     padding-bottom: clamp(40px, 6vw, 72px);
-    background: linear-gradient(
-        180deg,
-        var(--rt-night) 0%,
-        var(--rt-night) 55%,
-        #1c1a58 100%
-    );
+    background: linear-gradient(180deg,
+            var(--rt-night) 0%,
+            var(--rt-night) 55%,
+            #1c1a58 100%);
     border-bottom: 4px solid var(--rt-purple);
 }
 
@@ -345,13 +339,13 @@
     text-transform: uppercase;
 }
 
-.rt-hud > div {
+.rt-hud>div {
     display: flex;
     flex-direction: column;
     gap: 8px;
 }
 
-.rt-hud > div:last-child {
+.rt-hud>div:last-child {
     align-items: flex-end;
 }
 
@@ -467,12 +461,10 @@
     content: '';
     flex: 0 0 clamp(22px, 6vw, 54px);
     height: 12px;
-    background: linear-gradient(
-        var(--rt-purple) 0 4px,
-        transparent 4px 6px,
-        var(--rt-gold) 6px 10px,
-        transparent 10px
-    );
+    background: linear-gradient(var(--rt-purple) 0 4px,
+            transparent 4px 6px,
+            var(--rt-gold) 6px 10px,
+            transparent 10px);
 }
 
 @media (min-width: 1000px) {
@@ -598,6 +590,7 @@
 }
 
 @media (min-width: 1000px) {
+
     .rt-hero-line,
     .rt-hero-small {
         margin-inline: 0;
@@ -707,12 +700,10 @@
     content: '';
     flex: 0 0 clamp(22px, 7vw, 74px);
     height: 14px;
-    background: linear-gradient(
-        var(--rt-purple) 0 4px,
-        transparent 4px 6px,
-        var(--rt-gold) 6px 10px,
-        transparent 10px
-    );
+    background: linear-gradient(var(--rt-purple) 0 4px,
+            transparent 4px 6px,
+            var(--rt-gold) 6px 10px,
+            transparent 10px);
 }
 
 .rt-page .rt-heading-left {
@@ -726,6 +717,7 @@
 }
 
 @media (max-width: 520px) {
+
     .rt-page .rt-heading::before,
     .rt-page .rt-heading::after {
         display: none;
@@ -806,18 +798,23 @@
 .rt-tile-dreams {
     --tone: #86a8d8;
 }
+
 .rt-tile-fun {
     --tone: #b690dc;
 }
+
 .rt-tile-treats {
     --tone: #e8b84a;
 }
+
 .rt-tile-boost {
     --tone: #cfcfe2;
 }
+
 .rt-tile-flirt {
     --tone: #f0a0bd;
 }
+
 .rt-tile-creator {
     --tone: #62bfa6;
 }
@@ -1029,16 +1026,28 @@
 }
 
 .rt-story-media {
-    height: 210px;
+    position: relative;
+    aspect-ratio: 4 / 3;
+    min-height: 280px;
     overflow: hidden;
     background: var(--rt-navy);
     border-bottom: 4px solid var(--rt-blue);
 }
 
 .rt-story-media img {
+    position: absolute;
+    inset: 0;
+    display: block;
     width: 100%;
     height: 100%;
     object-fit: cover;
+    object-position: center center;
+}
+
+.rt-story-media-contain img {
+    object-fit: contain;
+    object-position: center center;
+    background: #0b1028;
 }
 
 .rt-story-media-pond {
@@ -1324,6 +1333,7 @@
     0% {
         opacity: 1;
     }
+
     38.5%,
     100% {
         opacity: 0;
@@ -1331,14 +1341,17 @@
 }
 
 @keyframes rt-ring-1 {
+
     0%,
     39% {
         opacity: 0;
     }
+
     39.1%,
     46% {
         opacity: 1;
     }
+
     46.1%,
     100% {
         opacity: 0;
@@ -1346,14 +1359,17 @@
 }
 
 @keyframes rt-ring-2 {
+
     0%,
     42% {
         opacity: 0;
     }
+
     42.1%,
     52% {
         opacity: 1;
     }
+
     52.1%,
     100% {
         opacity: 0;
@@ -1361,14 +1377,17 @@
 }
 
 @keyframes rt-ring-3 {
+
     0%,
     46% {
         opacity: 0;
     }
+
     46.1%,
     60% {
         opacity: 0.9;
     }
+
     60.1%,
     100% {
         opacity: 0;
@@ -1376,14 +1395,17 @@
 }
 
 @keyframes rt-frog-hop {
+
     0%,
     40% {
         transform: translateY(0);
     }
+
     40.1%,
     43% {
         transform: translateY(-3px);
     }
+
     43.1%,
     100% {
         transform: translateY(0);
@@ -1391,56 +1413,68 @@
 }
 
 @keyframes rt-drift {
+
     0%,
     100% {
         transform: translateX(0);
     }
+
     25% {
         transform: translateX(3px);
     }
+
     50% {
         transform: translateX(6px);
     }
+
     75% {
         transform: translateX(3px);
     }
 }
 
 @keyframes rt-water-a {
+
     0%,
     100% {
         opacity: 1;
     }
+
     50% {
         opacity: 0;
     }
 }
 
 @keyframes rt-water-b {
+
     0%,
     100% {
         opacity: 0;
     }
+
     50% {
         opacity: 1;
     }
 }
 
 @keyframes rt-sway {
+
     0%,
     100% {
         transform: translateX(0);
     }
+
     50% {
         transform: translateX(1px);
     }
 }
 
 @keyframes rt-twinkle {
+
     0%,
     100% {
         opacity: 0;
     }
+
     30%,
     60% {
         opacity: 1;
@@ -1448,6 +1482,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+
     .rt-scene *,
     .rt-blink-text,
     .rt-insert,
@@ -1471,108 +1506,143 @@
     0.00% {
         transform: translate(-6px, 30px);
     }
+
     1.12% {
         transform: translate(-4px, 27px);
     }
+
     2.24% {
         transform: translate(-1px, 22px);
     }
+
     3.35% {
         transform: translate(1px, 19px);
     }
+
     4.47% {
         transform: translate(3px, 17px);
     }
+
     5.59% {
         transform: translate(6px, 13px);
     }
+
     6.71% {
         transform: translate(8px, 11px);
     }
+
     7.82% {
         transform: translate(10px, 9px);
     }
+
     8.94% {
         transform: translate(13px, 7px);
     }
+
     10.06% {
         transform: translate(15px, 5px);
     }
+
     11.18% {
         transform: translate(17px, 4px);
     }
+
     12.29% {
         transform: translate(20px, 3px);
     }
+
     13.41% {
         transform: translate(22px, 2px);
     }
+
     14.53% {
         transform: translate(24px, 2px);
     }
+
     15.65% {
         transform: translate(27px, 2px);
     }
+
     16.76% {
         transform: translate(29px, 2px);
     }
+
     17.88% {
         transform: translate(31px, 3px);
     }
+
     19.00% {
         transform: translate(34px, 4px);
     }
+
     20.12% {
         transform: translate(36px, 5px);
     }
+
     21.24% {
         transform: translate(38px, 6px);
     }
+
     22.35% {
         transform: translate(40px, 7px);
     }
+
     23.47% {
         transform: translate(43px, 10px);
     }
+
     24.59% {
         transform: translate(45px, 12px);
     }
+
     25.71% {
         transform: translate(47px, 14px);
     }
+
     26.82% {
         transform: translate(50px, 18px);
     }
+
     27.94% {
         transform: translate(52px, 21px);
     }
+
     29.06% {
         transform: translate(54px, 24px);
     }
+
     30.18% {
         transform: translate(57px, 29px);
     }
+
     31.29% {
         transform: translate(59px, 32px);
     }
+
     32.41% {
         transform: translate(61px, 36px);
     }
+
     33.53% {
         transform: translate(64px, 42px);
     }
+
     34.65% {
         transform: translate(66px, 46px);
     }
+
     35.76% {
         transform: translate(68px, 51px);
     }
+
     36.88% {
         transform: translate(71px, 58px);
     }
+
     38.00% {
         transform: translate(73px, 63px);
     }
+
     100% {
         transform: translate(73px, 63px);
     }
@@ -1644,10 +1714,12 @@
 }
 
 @keyframes rt-bob {
+
     0%,
     100% {
         transform: translateY(0);
     }
+
     50% {
         transform: translateY(-8px);
     }
@@ -1673,7 +1745,7 @@
         10px 10px 0 0 rgba(0, 0, 0, 0.45);
 }
 
-.pond-modal > h2 {
+.pond-modal>h2 {
     font: 400 15px/1.6 var(--rt-pixel);
     letter-spacing: 0;
     text-transform: uppercase;

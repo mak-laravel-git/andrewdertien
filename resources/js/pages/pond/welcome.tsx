@@ -37,7 +37,8 @@ const stories = [
         title: 'The Boy and the Pond',
         image: '/askupon/story/boy.jpg',
         alt: 'Andrew as a small boy in a striped shirt',
-        position: '50% 35%',
+        position: '50% 32%',
+        fit: 'cover' as const,
         paragraphs: [
             'At 10, I snuck out at night, met my friends, collected golf balls from a pond, and sold them back to golfers.',
             'Making money was fun. It was an adventure!',
@@ -48,7 +49,8 @@ const stories = [
         title: 'The Hard Road',
         image: '/askupon/story/book-cover.jpg',
         alt: 'Cover of Andrew Dertien’s book Uber Dick: Down and Out in San Francisco',
-        position: '50% 8%',
+        position: '50% 50%',
+        fit: 'contain' as const,
         paragraphs: [
             'Years later came loss, struggle, and rebuilding while supporting my kids.',
         ],
@@ -57,7 +59,8 @@ const stories = [
         title: 'My Son’s Vision',
         image: '/askupon/story/james.jpg',
         alt: 'James, Andrew’s son',
-        position: '45% 30%',
+        position: '50% 30%',
+        fit: 'cover' as const,
         paragraphs: [
             'My son James has a dream. He wants to spend his last year of high school outside the city, on a piece of land where he can raise dogs, grow food, and learn to live off the land.',
             'That curriculum sure does beat SF public schools.',
@@ -69,6 +72,7 @@ const stories = [
         image: null,
         alt: '',
         position: '',
+        fit: 'cover' as const,
         paragraphs: [
             'So how are we going to make it happen?',
             'Start a GoFundMe? Eh. Why not create our own thing?',
@@ -347,7 +351,7 @@ export default function Welcome() {
                     {stories.map((story, index) => (
                         <article key={story.title} className="rt-story-card">
                             <div
-                                className={`rt-story-media ${story.image ? '' : 'rt-story-media-pond'}`}
+                                className={`rt-story-media ${story.image ? '' : 'rt-story-media-pond'} ${story.fit === 'contain' ? 'rt-story-media-contain' : ''}`}
                             >
                                 {story.image ? (
                                     <img
@@ -355,6 +359,7 @@ export default function Welcome() {
                                         alt={story.alt}
                                         style={{
                                             objectPosition: story.position,
+                                            objectFit: story.fit,
                                         }}
                                         loading="lazy"
                                     />
