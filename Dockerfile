@@ -44,7 +44,18 @@ RUN composer install \
     --prefer-dist
 
 COPY package.json package-lock.json ./
-RUN npm ci
+# npm silently skips optional native binaries (lightningcss, @tailwindcss/oxide,
+# rolldown) if their download fails, which only surfaces later as
+# "Cannot find module '../lightningcss.linux-x64-gnu.node'" during `vite build`.
+# Verify they load and retry a clean install if they do not.
+RUN set -eux; \
+    check='require("lightningcss");require("@tailwindcss/oxide");require("rolldown")'; \
+    for attempt in 1 2 3; do \
+        if npm ci && node -e "$check"; then break; fi; \
+        echo "Native build binaries missing (attempt ${attempt})"; \
+        if [ "$attempt" -lt 3 ]; then rm -rf node_modules; npm cache clean --force; fi; \
+    done; \
+    node -e "$check"
 
 COPY . .
 
