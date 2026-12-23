@@ -45,13 +45,17 @@ class SandboxGateway implements PaymentGateway
      */
     public function fetchChargeSettlement(PondPurchase $purchase): ChargeSettlement
     {
-        return new ChargeSettlement(
-            chargeId: 'ch_sandbox_'.Str::lower($purchase->reference),
-            grossCents: $purchase->amount_cents,
-            processingFeeCents: FeeCalculator::processingEstimateCents($purchase->amount_cents),
+        $totalCents = $purchase->paymentTotalCents();
+
+        $charge = new ChargeSettlement(
+            chargeId: 'ch_sandbox_'.Str::lower($purchase->lead()->reference),
+            grossCents: $totalCents,
+            processingFeeCents: FeeCalculator::processingEstimateCents($totalCents),
             currency: $purchase->currency,
-            buyerPaidCents: $purchase->amount_cents,
+            buyerPaidCents: $totalCents,
             buyerCurrency: $purchase->currency,
         );
+
+        return $purchase->sharesPayment() ? $charge->shareFor($purchase) : $charge;
     }
 }

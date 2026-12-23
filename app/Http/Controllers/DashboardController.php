@@ -3,9 +3,9 @@
 namespace App\Http\Controllers;
 
 use App\Enums\PurchaseStatus;
-use App\Models\Pond;
 use App\Models\User;
 use App\Notifications\BallReceived;
+use App\Support\Payments\FarmBall;
 use App\Support\Wallet\Wallet;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -18,7 +18,7 @@ use Inertia\Response;
  */
 class DashboardController extends Controller
 {
-    public function __invoke(Request $request): Response|RedirectResponse
+    public function __invoke(Request $request, FarmBall $farmBall): Response|RedirectResponse
     {
         $user = $request->user();
 
@@ -27,8 +27,8 @@ class DashboardController extends Controller
         }
 
         // Someone who came to toss a ball to a particular person finishes that first.
-        if ($username = TossController::pullChosenMember($request)) {
-            return redirect()->route('members.show', ['user' => $username, 'toss' => 1]);
+        if ($destination = TossController::pullDestination($request)) {
+            return redirect()->to($destination);
         }
 
         $paid = $user->pondPurchases()->where('status', PurchaseStatus::PAID);
@@ -53,7 +53,8 @@ class DashboardController extends Controller
             // What the member has earned and can withdraw.
             'wallet' => app(Wallet::class)->summary($user),
             'asks' => $asks->inRandomOrder()->limit(3)->get()->map->toRecipient(),
-            'balls' => Pond::query()->published()->ordered()->get()->map->toCard(),
+            'balls' => $farmBall->ballsFor($user)->get()->map->toCard(),
+            'farmBall' => $farmBall->forToss($user),
         ]);
     }
 }

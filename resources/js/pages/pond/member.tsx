@@ -248,7 +248,7 @@ export default function Member({
                                         disabled={!recipient.can_receive}
                                     >
                                         <img
-                                            src="/askupon/balls/golf-white.svg"
+                                            src="/askupon/balls/golf-violet.svg"
                                             alt=""
                                         />
                                         <span>
@@ -265,7 +265,7 @@ export default function Member({
                                         disabled={!recipient.can_receive}
                                     >
                                         <img
-                                            src="/askupon/balls/golf-gold.svg"
+                                            src="/askupon/balls/golf-orange.svg"
                                             alt=""
                                         />
                                         <span>

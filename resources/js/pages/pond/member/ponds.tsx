@@ -10,14 +10,16 @@ import memberPonds from '@/routes/member/ponds';
 
 type Props = {
     ponds: PondCard[];
+    /** The ball to open straight away, for someone who came to toss a Farm Ball. */
+    openBallId: number | null;
     recipient: Recipient | null;
     members: Recipient[];
     categories: { value: string; label: string }[];
     filters: { category: string };
 };
 
-export default function MemberBalls({ ponds, recipient, members, categories, filters }: Props) {
-    const [chosen, setChosen] = useState<PondCard | null>(null);
+export default function MemberBalls({ ponds, openBallId, recipient, members, categories, filters }: Props) {
+    const [chosen, setChosen] = useState<PondCard | null>(ponds.find((ball) => ball.id === openBallId) ?? null);
     const chooseCategory = (category: string) =>
         router.get(memberPonds.index.url({ query: { category: category || undefined, to: recipient?.username || undefined } }), {}, { preserveState: true, preserveScroll: true });
 

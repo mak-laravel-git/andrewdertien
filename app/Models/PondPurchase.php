@@ -10,6 +10,8 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasOne;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
 
 /**
@@ -18,7 +20,7 @@ use Illuminate\Support\Str;
  * member, who then collects it.
  */
 #[Fillable([
-    'reference', 'user_id', 'recipient_id', 'pond_id', 'buyer_name', 'buyer_email', 'recipient_name', 'pond_name', 'amount_cents',
+    'reference', 'bundled_with_id', 'user_id', 'recipient_id', 'pond_id', 'buyer_name', 'buyer_email', 'recipient_name', 'pond_name', 'amount_cents',
     'currency', 'presentment_currency', 'presentment_amount_cents', 'fee_percent', 'fee_cents', 'processing_fee_cents', 'net_cents', 'payout_status', 'transfer_id',
     'payout_failure_message', 'payout_attempts', 'credited_at', 'refunded_cents',
     'dispute_id', 'dispute_status', 'disputed_at', 'status', 'gateway', 'gateway_session_id', 'gateway_payment_id', 'is_test',
@@ -74,6 +76,63 @@ class PondPurchase extends Model
     public function pond(): BelongsTo
     {
         return $this->belongsTo(Pond::class)->withTrashed();
+    }
+
+    /**
+     * The ball this one was added to at checkout, if it was. Both are paid for in one payment,
+     * and the provider's checkout belongs to that ball.
+     *
+     * @return BelongsTo<PondPurchase, $this>
+     */
+    public function bundledWith(): BelongsTo
+    {
+        return $this->belongsTo(self::class, 'bundled_with_id');
+    }
+
+    /**
+     * The Farm Ball added to this one at checkout, if there is one.
+     *
+     * @return HasOne<PondPurchase, $this>
+     */
+    public function addOn(): HasOne
+    {
+        return $this->hasOne(self::class, 'bundled_with_id');
+    }
+
+    public function isAddOn(): bool
+    {
+        return $this->bundled_with_id !== null;
+    }
+
+    /**
+     * The purchase that holds the provider's checkout: this one, unless it was added to another.
+     */
+    public function lead(): self
+    {
+        return $this->bundledWith ?? $this;
+    }
+
+    /**
+     * This purchase and any other paid for in the same payment.
+     *
+     * @return Collection<int, PondPurchase>
+     */
+    public function samePayment(): Collection
+    {
+        return collect([$this, $this->isAddOn() ? $this->bundledWith : $this->addOn])->filter()->values();
+    }
+
+    public function sharesPayment(): bool
+    {
+        return $this->samePayment()->count() > 1;
+    }
+
+    /**
+     * What the buyer is charged in all, including a Farm Ball added at checkout.
+     */
+    public function paymentTotalCents(): int
+    {
+        return (int) $this->samePayment()->sum('amount_cents');
     }
 
     public function isPending(): bool
@@ -160,12 +219,13 @@ class PondPurchase extends Model
     /**
      * The fields shown on a row of any purchase or payment history.
      *
-     * @return array{reference: string, user_id: int|null, buyer_name: string, buyer_email: string, recipient_id: int|null, recipient_name: string|null, recipient_username: string|null, pond_name: string, pond_slug: string|null, amount_cents: int, fee_cents: int, processing_fee_cents: int|null, net_cents: int|null, payout_status: string, refund_cents: int, refunded_cents: int|null, dispute_status: string|null, currency: string, presentment_currency: string|null, presentment_amount_cents: int|null, status: string, gateway: string, is_test: bool, failure_message: string|null, created_at: string|null, paid_at: string|null, refunded_at: string|null}
+     * @return array{reference: string, is_add_on: bool, user_id: int|null, buyer_name: string, buyer_email: string, recipient_id: int|null, recipient_name: string|null, recipient_username: string|null, pond_name: string, pond_slug: string|null, amount_cents: int, fee_cents: int, processing_fee_cents: int|null, net_cents: int|null, payout_status: string, refund_cents: int, refunded_cents: int|null, dispute_status: string|null, currency: string, presentment_currency: string|null, presentment_amount_cents: int|null, status: string, gateway: string, is_test: bool, failure_message: string|null, created_at: string|null, paid_at: string|null, refunded_at: string|null}
      */
     public function toHistoryRow(): array
     {
         return [
             'reference' => $this->reference,
+            'is_add_on' => $this->isAddOn(),
             'user_id' => $this->user_id,
             'buyer_name' => $this->buyer_name,
             'buyer_email' => $this->buyer_email,

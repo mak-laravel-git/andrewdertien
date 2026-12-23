@@ -28,6 +28,8 @@ class SandboxCheckoutController extends Controller
 
         return Inertia::render('pond/member/sandbox-checkout', [
             'purchase' => $purchase->toHistoryRow(),
+            'addOn' => $purchase->addOn?->toHistoryRow(),
+            'totalCents' => $purchase->paymentTotalCents(),
         ]);
     }
 
@@ -53,6 +55,7 @@ class SandboxCheckoutController extends Controller
     {
         abort_unless($this->gateways->allowsSandbox() && $purchase->gateway === SandboxGateway::NAME, 404);
         abort_unless($purchase->user_id === $request->user()->id, 403);
-        abort_unless($purchase->isPending(), 404);
+        // A Farm Ball added at checkout is paid for with the ball it was added to.
+        abort_unless($purchase->isPending() && ! $purchase->isAddOn(), 404);
     }
 }

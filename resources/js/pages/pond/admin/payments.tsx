@@ -7,6 +7,7 @@ import {
     Eye,
     RotateCcw,
     Search,
+    Trash2,
 } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import {
@@ -43,6 +44,8 @@ type Filters = {
 type Props = {
     payments: PaginatedRows<AdminPaymentRow>;
     totals: { paid_cents: number; refunded_cents: number; pending: number };
+    testCount: number;
+    canDelete: boolean;
     currency: string;
     ponds: { id: number; name: string }[];
     filters: Filters;
@@ -90,12 +93,17 @@ function DetailRow({
 export default function AdminPayments({
     payments,
     totals,
+    testCount,
+    canDelete,
     currency,
     ponds,
     filters,
 }: Props) {
     const [search, setSearch] = useState(filters.search);
     const [refunding, setRefunding] = useState<AdminPaymentRow | null>(null);
+    const [deleting, setDeleting] = useState<AdminPaymentRow | 'all' | null>(
+        null,
+    );
     const [viewing, setViewing] = useState<AdminPaymentRow | null>(null);
 
     const applyFilters = (change: Partial<Filters>) => {
@@ -105,6 +113,19 @@ export default function AdminPayments({
             }),
             {},
             { preserveState: true, preserveScroll: true, replace: true },
+        );
+    };
+
+    const deleteTestPayments = () => {
+        if (deleting === null) {
+            return;
+        }
+
+        router.delete(
+            deleting === 'all'
+                ? adminPayments.destroyTests.url()
+                : adminPayments.destroy.url(deleting.reference),
+            { preserveScroll: true, onFinish: () => setDeleting(null) },
         );
     };
 
@@ -231,6 +252,17 @@ export default function AdminPayments({
                     >
                         <Download size={16} /> Export CSV
                     </a>
+                    {canDelete && testCount > 0 && (
+                        <button
+                            type="button"
+                            className="pond-btn pond-btn-outline-dark"
+                            onClick={() => setDeleting('all')}
+                            data-test="delete-all-tests"
+                        >
+                            <Trash2 size={16} /> Delete test payments (
+                            {testCount})
+                        </button>
+                    )}
                 </div>
 
                 {filters.period === 'custom' && (
@@ -295,6 +327,19 @@ export default function AdminPayments({
                                             }
                                         >
                                             <RotateCcw size={14} /> Refund
+                                        </button>
+                                    )}
+                                    {canDelete && row.is_test && (
+                                        <button
+                                            className="pond-btn pond-btn-outline-dark pd-btn-small"
+                                            onClick={() =>
+                                                setDeleting(
+                                                    row as AdminPaymentRow,
+                                                )
+                                            }
+                                            data-test="delete-payment"
+                                        >
+                                            <Trash2 size={14} /> Delete
                                         </button>
                                     )}
                                 </>
@@ -427,6 +472,38 @@ export default function AdminPayments({
                                 </DetailRow>
                             )}
                         </dl>
+                    </Modal>
+                )}
+
+                {deleting && (
+                    <Modal
+                        title={
+                            deleting === 'all'
+                                ? 'Delete all test payments?'
+                                : 'Delete this test payment?'
+                        }
+                        subtitle={
+                            deleting === 'all'
+                                ? `This deletes all ${testCount} test payments, whatever the page is filtered to, and what they added to members' wallets. Real payments are not touched. This cannot be undone.`
+                                : `${deleting.reference}, ${deleting.pond_name} from ${deleting.buyer_name}. Any ball paid for with it, and what they added to a member's wallet, are deleted too. This cannot be undone.`
+                        }
+                        onClose={() => setDeleting(null)}
+                    >
+                        <div className="pd-modal-actions">
+                            <button
+                                className="pond-btn pond-btn-outline-dark"
+                                onClick={() => setDeleting(null)}
+                            >
+                                Cancel
+                            </button>
+                            <button
+                                className="pond-btn pd-btn-danger"
+                                onClick={deleteTestPayments}
+                                data-test="confirm-delete-payment"
+                            >
+                                <Trash2 size={16} /> Delete
+                            </button>
+                        </div>
                     </Modal>
                 )}
 

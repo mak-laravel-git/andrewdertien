@@ -46,6 +46,10 @@ type Props = {
         processing_fixed_cents: number;
         maximum_percent: number;
     };
+    farmBall: {
+        recipient: { name: string; login: string } | null;
+        fee_free: boolean;
+    };
     canEdit: boolean;
 };
 
@@ -336,11 +340,118 @@ function FeesPanel({
     );
 }
 
+/** Whose wallet Farm Balls go to. Until someone is chosen, nobody can toss one. */
+function FarmBallPanel({
+    farmBall,
+    canEdit,
+}: {
+    farmBall: Props['farmBall'];
+    canEdit: boolean;
+}) {
+    const form = useForm({
+        recipient: farmBall.recipient?.login ?? '',
+        fee_free: farmBall.fee_free,
+    });
+
+    const submit = (event: FormEvent) => {
+        event.preventDefault();
+        form.submit(adminStripe.farmBall.update(), { preserveScroll: true });
+    };
+
+    return (
+        <form
+            onSubmit={submit}
+            className="pond-panel"
+            data-test="farm-ball-panel"
+        >
+            <div className="pond-panel-header">
+                <div>
+                    <h2>The Farm Ball</h2>
+                    <p>
+                        Every Farm Ball goes to this one member&rsquo;s wallet,
+                        wherever on the site it is tossed from.
+                    </p>
+                </div>
+            </div>
+
+            {!farmBall.recipient && (
+                <div className="pd-notice pd-notice-warn">
+                    <CircleAlert size={19} />
+                    <div>
+                        <strong>No one is chosen yet</strong>
+                        <p>
+                            Members cannot toss a Farm Ball, or add one at
+                            checkout, until you choose who receives it.
+                        </p>
+                    </div>
+                </div>
+            )}
+
+            <label className="pond-form-label">
+                Farm Balls go to
+                <input
+                    className="pond-input"
+                    value={form.data.recipient}
+                    onChange={(event) =>
+                        form.setData('recipient', event.target.value)
+                    }
+                    placeholder="Username or email address"
+                    autoComplete="off"
+                    spellCheck={false}
+                    disabled={!canEdit}
+                    data-test="farm-ball-recipient"
+                />
+                {farmBall.recipient && (
+                    <span className="fl-hint">
+                        Now going to {farmBall.recipient.name}.
+                    </span>
+                )}
+                <FieldError message={form.errors.recipient} />
+            </label>
+
+            <label className="pond-toggle-line">
+                <span>
+                    No platform fee on Farm Balls
+                    <span className="fl-hint">
+                        Stripe&rsquo;s own processing fee still applies.
+                    </span>
+                </span>
+                <input
+                    type="checkbox"
+                    checked={form.data.fee_free}
+                    disabled={!canEdit}
+                    onChange={(event) =>
+                        form.setData('fee_free', event.target.checked)
+                    }
+                    data-test="farm-ball-fee-free"
+                />
+                <span className="pond-toggle-ui" />
+            </label>
+            <FieldError message={form.errors.fee_free} />
+
+            {canEdit && (
+                <div className="pd-settings-actions">
+                    <button
+                        type="submit"
+                        className="pond-btn pond-btn-primary"
+                        disabled={form.processing}
+                        data-test="save-farm-ball"
+                    >
+                        <Save size={16} />{' '}
+                        {form.processing ? 'Saving…' : 'Save Farm Ball'}
+                    </button>
+                </div>
+            )}
+        </form>
+    );
+}
+
 export default function PaymentSettings({
     stripe,
     gateway,
     webhook,
     fees,
+    farmBall,
     canEdit,
 }: Props) {
     const [isRemoving, setIsRemoving] = useState(false);
@@ -637,6 +748,8 @@ export default function PaymentSettings({
                 </form>
 
                 <FeesPanel fees={fees} canEdit={canEdit} />
+
+                <FarmBallPanel farmBall={farmBall} canEdit={canEdit} />
 
                 {isRemoving && (
                     <Modal

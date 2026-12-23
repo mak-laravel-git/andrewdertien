@@ -1246,7 +1246,16 @@
 }
 
 .pd-danger-text {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
     color: #a0263a
+}
+
+.pond-form-note>svg {
+    display: inline-block;
+    margin-right: 4px;
+    vertical-align: -3px
 }
 
 .pd-steps {

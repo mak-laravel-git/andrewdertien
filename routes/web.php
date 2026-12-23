@@ -3,6 +3,7 @@
 use App\Enums\PermissionEnum;
 use App\Http\Controllers\Admin\AdvertisingInquiryController as AdminAdvertisingInquiryController;
 use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
+use App\Http\Controllers\Admin\MailSettingsController as AdminMailSettingsController;
 use App\Http\Controllers\Admin\PaymentController as AdminPaymentController;
 use App\Http\Controllers\Admin\PaymentSettingsController as AdminPaymentSettingsController;
 use App\Http\Controllers\Admin\PermissionController;
@@ -39,6 +40,7 @@ Route::get('ponds/{pond:slug}', [PondCatalogController::class, 'show'])->name('p
 
 // "Toss James a Ball": sign up first if needed, then land on that person's profile.
 Route::get('toss/{username}', TossController::class)->name('toss');
+Route::get('farm-ball', [TossController::class, 'farmBall'])->name('farm-ball');
 
 // "Make Me an Offer" on The Deep End.
 Route::post('deep-end/offers', [BallOfferController::class, 'store'])->name('ball-offers.store')
@@ -192,6 +194,10 @@ Route::middleware(['auth', 'verified'])->group(function () {
                 ->middleware('permission:'.PermissionEnum::PAYMENTS_INDEX->value);
             Route::post('payments/{purchase}/refund', 'refund')->name('payments.refund')
                 ->middleware('permission:'.PermissionEnum::PAYMENTS_REFUND->value);
+            Route::delete('payments/test', 'destroyAllTests')->name('payments.destroy-tests')
+                ->middleware('permission:'.PermissionEnum::PAYMENTS_DELETE->value);
+            Route::delete('payments/{purchase}', 'destroy')->name('payments.destroy')
+                ->middleware('permission:'.PermissionEnum::PAYMENTS_DELETE->value);
         });
 
         // Withdrawals: members ask for money in their wallet, and an admin pays it out by hand.
@@ -232,10 +238,24 @@ Route::middleware(['auth', 'verified'])->group(function () {
                 ->middleware(['permission:'.PermissionEnum::PAYMENT_SETTINGS_EDIT->value, 'throttle:20,1']);
             Route::put('fees', 'updateFees')->name('fees.update')
                 ->middleware(['permission:'.PermissionEnum::PAYMENT_SETTINGS_EDIT->value, 'throttle:20,1']);
+            Route::put('farm-ball', 'updateFarmBall')->name('farm-ball.update')
+                ->middleware(['permission:'.PermissionEnum::PAYMENT_SETTINGS_EDIT->value, 'throttle:20,1']);
             Route::post('test', 'test')->name('test')
                 ->middleware(['permission:'.PermissionEnum::PAYMENT_SETTINGS_EDIT->value, 'throttle:20,1']);
             Route::delete('/', 'destroy')->name('destroy')
                 ->middleware('permission:'.PermissionEnum::PAYMENT_SETTINGS_EDIT->value);
+        });
+
+        // Email: the mailbox the site sends from, and a test email.
+        Route::controller(AdminMailSettingsController::class)->prefix('settings/email')->name('mail.')->group(function () {
+            Route::get('/', 'edit')->name('edit')
+                ->middleware('permission:'.PermissionEnum::MAIL_SETTINGS_VIEW->value);
+            Route::put('/', 'update')->name('update')
+                ->middleware(['permission:'.PermissionEnum::MAIL_SETTINGS_EDIT->value, 'throttle:20,1']);
+            Route::post('test', 'test')->name('test')
+                ->middleware(['permission:'.PermissionEnum::MAIL_SETTINGS_EDIT->value, 'throttle:10,1']);
+            Route::delete('/', 'destroy')->name('destroy')
+                ->middleware('permission:'.PermissionEnum::MAIL_SETTINGS_EDIT->value);
         });
 
         // Roles — the two fixed roles and what each can do (read-only).

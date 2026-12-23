@@ -13,6 +13,7 @@
 /vendor
 .DS_Store
 .env.backup
+.env
 .phpactor.json
 .phpunit.result.cache
 Homestead.json
@@ -23,9 +24,5 @@ yarn-error.log
 /.fleet
 /.idea
 /.nova
-/.zed
 
-/client-attachments
-/_extract.php
-/_make_icons.php
-config.bat
+

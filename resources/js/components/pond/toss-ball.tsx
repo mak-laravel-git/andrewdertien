@@ -10,6 +10,11 @@ import {
 import { useState } from 'react';
 import { formatMoney, PondArt } from '@/components/pond/commerce';
 import type { PondCard } from '@/components/pond/commerce';
+import {
+    FarmAmountPicker,
+    OneMoreToss,
+    useFarmBall,
+} from '@/components/pond/farm-ball';
 import { feeBreakdown, plainDollars } from '@/components/pond/fees';
 import { useFeeRules, usePaymentMode } from '@/components/pond/payment-mode';
 import { ArcadePondScene } from '@/components/pond/pixel-art';
@@ -159,9 +164,16 @@ function dollars(cents: number): string {
     return String(cents / 100);
 }
 
+/** The amount a ball starts on: its suggested one, but a Farm Ball's is always left for the giver to choose. */
+function startingAmount(ball: PondCard, minimumCents: number): string {
+    return ball.category === 'farm'
+        ? ''
+        : dollars(Math.max(ball.price_cents, minimumCents));
+}
+
 /**
  * Choose a Ball, choose an amount, toss it. The ball's own price is only the suggested amount:
- * any ball can be any amount from a dollar.
+ * any ball can be any amount from a dollar. Before paying, the giver is offered a Farm Ball as well.
  */
 export function TossBallModal({
     balls,
@@ -181,6 +193,7 @@ export function TossBallModal({
 }) {
     const payments = usePaymentMode();
     const fees = useFeeRules();
+    const farmOffer = useFarmBall();
     const minimumDollars = fees.minimum_toss_cents / 100;
     const minimumText = `$${plainDollars(fees.minimum_toss_cents)}`;
     const firstBall =
@@ -189,14 +202,13 @@ export function TossBallModal({
         balls[0];
     const [ball, setBall] = useState<PondCard | undefined>(firstBall);
     const [amount, setAmount] = useState(
-        firstBall
-            ? dollars(Math.max(firstBall.price_cents, fees.minimum_toss_cents))
-            : '',
+        firstBall ? startingAmount(firstBall, fees.minimum_toss_cents) : '',
     );
     const [isOther, setIsOther] = useState(false);
     const [error, setError] = useState<string | null>(null);
     const [isRedirecting, setIsRedirecting] = useState(false);
     const [chosen, setChosen] = useState<Recipient | null>(recipient);
+    const [isOfferingFarmBall, setIsOfferingFarmBall] = useState(false);
 
     if (!ball) {
         return (
@@ -217,7 +229,7 @@ export function TossBallModal({
 
     const chooseBall = (next: PondCard) => {
         setBall(next);
-        setAmount(dollars(Math.max(next.price_cents, fees.minimum_toss_cents)));
+        setAmount(startingAmount(next, fees.minimum_toss_cents));
         setIsOther(false);
         setError(null);
     };
@@ -236,10 +248,18 @@ export function TossBallModal({
     const minimumMessage = `A ball can be any amount from ${minimumText}.`;
     const shownError =
         error ?? (amount !== '' && !isValid ? minimumMessage : null);
-    const blocked = chosen !== null && !chosen.can_receive;
+    // A Farm Ball always goes to the founders, whoever this toss started out for.
+    const isFarmBall = ball.category === 'farm';
+    const receiverName = isFarmBall ? farmOffer?.recipient_name : chosen?.name;
+    const blocked = !isFarmBall && chosen !== null && !chosen.can_receive;
     const split =
-        isValid && chosen && !blocked
-            ? feeBreakdown(Math.round(amountNumber * 100), fees)
+        isValid && receiverName && !blocked
+            ? feeBreakdown(
+                  Math.round(amountNumber * 100),
+                  isFarmBall && farmOffer?.fee_free
+                      ? { ...fees, percent: 0, minimum_fee_cents: 0 }
+                      : fees,
+              )
             : null;
 
     const toss = () => {
@@ -249,6 +269,17 @@ export function TossBallModal({
             return;
         }
 
+        if (farmOffer && !isFarmBall) {
+            setError(null);
+            setIsOfferingFarmBall(true);
+
+            return;
+        }
+
+        pay(null);
+    };
+
+    const pay = (farmBallAmount: number | null) => {
         setIsRedirecting(true);
         setError(null);
 
@@ -267,15 +298,26 @@ export function TossBallModal({
 
         router.post(
             memberCheckout.store.url(ball.slug),
-            { amount: amountNumber, recipient_id: chosen?.id ?? null },
+            {
+                amount: amountNumber,
+                recipient_id: isFarmBall ? null : (chosen?.id ?? null),
+                farm_ball_amount: farmBallAmount,
+            },
             {
                 // A successful visit means we were sent back here (for example with an error message),
                 // not on to the payment page, which leaves this page entirely.
                 onSuccess: stopWaiting,
                 onError: (errors) => {
                     stopWaiting();
+
+                    // Anything wrong with the ball itself is put right on the first step.
+                    if (!errors.farm_ball_amount) {
+                        setIsOfferingFarmBall(false);
+                    }
+
                     setError(
-                        errors.amount ??
+                        errors.farm_ball_amount ??
+                            errors.amount ??
                             errors.recipient_id ??
                             'We could not start that payment. Please try again.',
                     );
@@ -290,17 +332,43 @@ export function TossBallModal({
         );
     };
 
+    if (isOfferingFarmBall && farmOffer) {
+        return (
+            <OneMoreToss
+                offer={farmOffer}
+                tossLabel={
+                    chosen ? `${ball.name} for ${chosen.name}` : ball.name
+                }
+                tossCents={Math.round(amountNumber * 100)}
+                error={error}
+                isRedirecting={isRedirecting}
+                onToss={pay}
+                onBack={() => {
+                    setError(null);
+                    setIsOfferingFarmBall(false);
+                }}
+                onClose={onClose}
+            />
+        );
+    }
+
     return (
         <Modal
             title="Choose a Ball"
             subtitle={
-                chosen
+                chosen && !isFarmBall
                     ? `Toss ${chosen.name} a ball, then choose an amount.`
                     : 'Pick the ball that feels right, then choose an amount.'
             }
             onClose={onClose}
         >
-            {members ? (
+            {isFarmBall ? (
+                <p className="fb-note" data-test="farm-ball-note">
+                    Every Farm Ball goes to the founders of the Pond
+                    {farmOffer ? `, through ${farmOffer.recipient_name}` : ''}.
+                    Father. Son. Peter. Three players. One dream.
+                </p>
+            ) : members ? (
                 <RecipientPicker
                     members={members}
                     chosen={chosen}
@@ -346,49 +414,61 @@ export function TossBallModal({
             {ball.tagline && <p className="tb-tagline">{ball.tagline}</p>}
 
             <div className="tb-label">2. Choose an Amount</div>
-            <div
-                className="tb-amounts"
-                role="radiogroup"
-                aria-label="Choose an amount"
-            >
-                {ball.suggested_amounts
-                    .filter((cents) => cents >= fees.minimum_toss_cents)
-                    .map((cents) => {
-                        const isSelected =
-                            !isOther && Number(amount) === cents / 100;
-
-                        return (
-                            <button
-                                type="button"
-                                key={cents}
-                                role="radio"
-                                aria-checked={isSelected}
-                                className={`tb-amount ${isSelected ? 'selected' : ''}`}
-                                onClick={() => chooseAmount(cents)}
-                            >
-                                {formatMoney(cents, ball.currency).replace(
-                                    /\.00$/,
-                                    '',
-                                )}
-                                {cents === ball.price_cents && (
-                                    <small>Suggested</small>
-                                )}
-                            </button>
-                        );
-                    })}
-                <button
-                    type="button"
-                    role="radio"
-                    aria-checked={isOther}
-                    className={`tb-amount ${isOther ? 'selected' : ''}`}
-                    onClick={() => {
-                        setIsOther(true);
-                        setAmount('');
+            {isFarmBall && (
+                <FarmAmountPicker
+                    amount={amount}
+                    onChange={(next) => {
+                        setAmount(next);
+                        setError(null);
                     }}
+                    minimumCents={fees.minimum_toss_cents}
+                />
+            )}
+            {!isFarmBall && (
+                <div
+                    className="tb-amounts"
+                    role="radiogroup"
+                    aria-label="Choose an amount"
                 >
-                    Other
-                </button>
-            </div>
+                    {ball.suggested_amounts
+                        .filter((cents) => cents >= fees.minimum_toss_cents)
+                        .map((cents) => {
+                            const isSelected =
+                                !isOther && Number(amount) === cents / 100;
+
+                            return (
+                                <button
+                                    type="button"
+                                    key={cents}
+                                    role="radio"
+                                    aria-checked={isSelected}
+                                    className={`tb-amount ${isSelected ? 'selected' : ''}`}
+                                    onClick={() => chooseAmount(cents)}
+                                >
+                                    {formatMoney(cents, ball.currency).replace(
+                                        /\.00$/,
+                                        '',
+                                    )}
+                                    {cents === ball.price_cents && (
+                                        <small>Suggested</small>
+                                    )}
+                                </button>
+                            );
+                        })}
+                    <button
+                        type="button"
+                        role="radio"
+                        aria-checked={isOther}
+                        className={`tb-amount ${isOther ? 'selected' : ''}`}
+                        onClick={() => {
+                            setIsOther(true);
+                            setAmount('');
+                        }}
+                    >
+                        Other
+                    </button>
+                </div>
+            )}
 
             {isOther && (
                 <label className="tb-other">
@@ -419,14 +499,15 @@ export function TossBallModal({
 
             {blocked && chosen && <CannotReceive member={chosen} />}
 
-            {split && chosen && (
+            {split && receiverName && (
                 <p className="tb-fee-note" data-test="toss-fee-note">
-                    {chosen.name.split(' ')[0]} gets about{' '}
+                    {receiverName.split(' ')[0]} gets about{' '}
                     <strong>
                         {formatMoney(split.memberEstimateCents, ball.currency)}
                     </strong>{' '}
-                    in their wallet, after the platform fee (
-                    {formatMoney(split.platformFeeCents, ball.currency)}) and
+                    in their wallet, after{' '}
+                    {split.platformFeeCents > 0 &&
+                        `the platform fee (${formatMoney(split.platformFeeCents, ball.currency)}) and `}
                     Stripe&rsquo;s payment processing fee.
                 </p>
             )}

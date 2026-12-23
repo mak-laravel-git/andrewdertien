@@ -4,9 +4,11 @@ namespace App\Http\Controllers\Admin;
 
 use App\Enums\PermissionEnum;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Payment\UpdateFarmBallSettingsRequest;
 use App\Http\Requests\Payment\UpdateFeeSettingsRequest;
 use App\Http\Requests\Payment\UpdateStripeSettingsRequest;
 use App\Models\PaymentSetting;
+use App\Support\Payments\FarmBall;
 use App\Support\Payments\FeeSettings;
 use App\Support\Payments\PaymentGatewayException;
 use App\Support\Payments\PaymentGatewayManager;
@@ -39,8 +41,10 @@ class PaymentSettingsController extends Controller
         'charge.dispute.closed',
     ];
 
-    public function edit(Request $request, StripeSettings $stripe, PaymentGatewayManager $gateways, FeeSettings $fees): Response
+    public function edit(Request $request, StripeSettings $stripe, PaymentGatewayManager $gateways, FeeSettings $fees, FarmBall $farmBall): Response
     {
+        $farmBallRecipient = $farmBall->recipient();
+
         return Inertia::render('pond/admin/payment-settings', [
             'stripe' => [
                 'enabled' => $stripe->isEnabled(),
@@ -70,6 +74,10 @@ class PaymentSettingsController extends Controller
                 'processing_percent' => (float) config('payments.processing_estimate.percent'),
                 'processing_fixed_cents' => (int) config('payments.processing_estimate.fixed_cents'),
                 'maximum_percent' => FeeSettings::MAXIMUM_PERCENT,
+            ],
+            'farmBall' => [
+                'recipient' => $farmBallRecipient ? ['name' => $farmBallRecipient->name, 'login' => $farmBallRecipient->username ?? $farmBallRecipient->email] : null,
+                'fee_free' => $fees->farmBallIsFeeFree(),
             ],
             'webhook' => [
                 'url' => route('webhooks.stripe'),
@@ -129,6 +137,25 @@ class PaymentSettingsController extends Controller
         ]);
 
         Inertia::flash('toast', ['type' => 'success', 'message' => 'Fees and limits saved. They apply to new tosses.']);
+
+        return to_route('admin.stripe.edit');
+    }
+
+    /**
+     * Save whose wallet Farm Balls go to. It applies to Farm Balls tossed from now on.
+     */
+    public function updateFarmBall(UpdateFarmBallSettingsRequest $request): RedirectResponse
+    {
+        $recipient = $request->recipient();
+
+        PaymentSetting::current()->update([
+            'farm_ball_recipient_id' => $recipient?->id,
+            'farm_ball_fee_free' => $request->boolean('fee_free'),
+        ]);
+
+        Inertia::flash('toast', ['type' => 'success', 'message' => $recipient
+            ? "Farm Balls now go to {$recipient->name}."
+            : 'Saved. The Farm Ball cannot be tossed until you choose who it goes to.']);
 
         return to_route('admin.stripe.edit');
     }

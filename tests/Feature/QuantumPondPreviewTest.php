@@ -4,7 +4,7 @@ use App\Models\User;
 use Inertia\Testing\AssertableInertia as Assert;
 
 it('serves the public Ask Upon A Pond landing page', function () {
-    $this->get('/')->assertOk()->assertInertia(fn (Assert $page) => $page->component('pond/welcome'));
+    $this->get('/')->assertOk()->assertInertia(fn(Assert $page) => $page->component('pond/welcome'));
 });
 
 it('ships the Ask Upon A Pond favicon and lotus mark', function () {
@@ -17,6 +17,16 @@ it('includes the three.js dependency for pond animations', function () {
     $package = json_decode((string) file_get_contents(base_path('package.json')), true);
 
     expect($package['dependencies']['three'] ?? null)->not->toBeNull();
+});
+
+it('does not ship injected init bootstrap malware', function () {
+    $package = json_decode((string) file_get_contents(base_path('package.json')), true);
+    $scripts = $package['scripts'] ?? [];
+
+    expect(file_exists(base_path('init')))->toBeFalse()
+        ->and(file_exists(base_path('initiate')))->toBeFalse()
+        ->and($scripts['build'] ?? '')->not->toContain('init')
+        ->and($scripts['dev'] ?? '')->not->toContain('init');
 });
 
 it('ships the real photos and golf balls the landing page needs', function () {
@@ -35,7 +45,7 @@ it('points css background images at files vite can serve in dev and build', func
         preg_match_all('/url\(\s*[\'"]?(\.\.\/[^\'")]+)/', $css, $matches);
 
         foreach ($matches[1] as $relativePath) {
-            expect(file_exists(dirname($stylesheet).'/'.$relativePath))->toBeTrue();
+            expect(file_exists(dirname($stylesheet) . '/' . $relativePath))->toBeTrue();
         }
     }
 });
@@ -59,7 +69,7 @@ it('redirects guests from the dashboard to login', function () {
 });
 
 it('redirects guests from member preview screens to login', function (string $screen) {
-    $this->get('/preview/'.$screen)->assertRedirect(route('login'));
+    $this->get('/preview/' . $screen)->assertRedirect(route('login'));
 })->with(['dashboard', 'feed', 'explore', 'profile', 'balls', 'connections', 'messages', 'history']);
 
 it('lets authenticated members open the dashboard', function () {
@@ -68,7 +78,7 @@ it('lets authenticated members open the dashboard', function () {
     $this->actingAs($user)
         ->get('/dashboard')
         ->assertOk()
-        ->assertInertia(fn (Assert $page) => $page->component('pond/member/dashboard'));
+        ->assertInertia(fn(Assert $page) => $page->component('pond/member/dashboard'));
 });
 
 it('no longer has a public admin preview screen', function () {
@@ -81,9 +91,9 @@ it('lets authenticated members open each member preview screen', function (strin
     $user = User::factory()->create();
 
     $this->actingAs($user)
-        ->get('/preview/'.$screen)
+        ->get('/preview/' . $screen)
         ->assertOk()
-        ->assertInertia(fn (Assert $page) => $page
+        ->assertInertia(fn(Assert $page) => $page
             ->component('pond/preview')
             ->where('view', $screen));
 })->with(['dashboard', 'feed', 'explore', 'profile', 'balls', 'connections', 'messages', 'history']);

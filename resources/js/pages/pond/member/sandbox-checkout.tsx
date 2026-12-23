@@ -5,7 +5,7 @@ import type { PaymentRow } from '@/components/pond/commerce';
 import { PondShell } from '@/components/pond/ui';
 import sandbox from '@/routes/payments/sandbox';
 
-export default function SandboxCheckout({ purchase }: { purchase: PaymentRow }) {
+export default function SandboxCheckout({ purchase, addOn, totalCents }: { purchase: PaymentRow; addOn: PaymentRow | null; totalCents: number }) {
     const finish = (outcome: 'pay' | 'decline') => router.post(sandbox.complete.url(purchase.reference), { outcome });
 
     return (
@@ -24,6 +24,18 @@ export default function SandboxCheckout({ purchase }: { purchase: PaymentRow }) 
                         <span>{purchase.pond_name}</span>
                         <strong>{formatMoney(purchase.amount_cents, purchase.currency)}</strong>
                     </div>
+                    {addOn && (
+                        <>
+                            <div className="pd-summary">
+                                <span>{addOn.pond_name}</span>
+                                <strong>{formatMoney(addOn.amount_cents, addOn.currency)}</strong>
+                            </div>
+                            <div className="pd-summary">
+                                <span>Total</span>
+                                <strong>{formatMoney(totalCents, purchase.currency)}</strong>
+                            </div>
+                        </>
+                    )}
                     <button className="pond-btn pond-btn-primary pond-wide" onClick={() => finish('pay')}>
                         <CreditCard size={17} /> Simulate successful payment
                     </button>

@@ -674,7 +674,8 @@
 .rt-how,
 .rt-profiles,
 .rt-once,
-.rt-muddy {
+.rt-pondman,
+.rt-ways {
     position: relative;
     max-width: 1180px;
     margin: 0 auto;
@@ -753,8 +754,9 @@
 
 /* ── Choose a ball ───────────────────────────────────────────────────────── */
 .rt-tiles {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
     gap: 30px 14px;
     max-width: 1040px;
     margin: 40px auto 0;
@@ -762,12 +764,13 @@
 
 @media (min-width: 900px) {
     .rt-tiles {
-        grid-template-columns: repeat(6, minmax(0, 1fr));
         gap: 20px;
     }
 }
 
 .rt-tile {
+    flex: 0 1 calc((100% - 28px) / 3);
+    max-width: 180px;
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -804,27 +807,27 @@
 }
 
 .rt-tile-dreams {
-    --tone: #86a8d8;
+    --tone: #b99bea;
 }
 
 .rt-tile-fun {
-    --tone: #b690dc;
+    --tone: #86c4ee;
 }
 
 .rt-tile-treats {
-    --tone: #e8b84a;
+    --tone: #f0a35e;
 }
 
 .rt-tile-boost {
-    --tone: #cfcfe2;
+    --tone: #a9d86e;
 }
 
-.rt-tile-flirt {
-    --tone: #f0a0bd;
+.rt-tile-farm {
+    --tone: #f0cf6a;
 }
 
-.rt-tile-creator {
-    --tone: #62bfa6;
+.rt-tile-farm img {
+    image-rendering: auto;
 }
 
 @media (max-width: 420px) {
@@ -834,11 +837,8 @@
     }
 }
 
-/* ── Shared panel look: steps, profiles, stories ─────────────────────────── */
+/* ── Shared panel look: steps, actions ─────────────────────────── */
 .rt-step,
-.rt-profile,
-.rt-story-card,
-.rt-muddy-card,
 .rt-action {
     --e: var(--rt-navy);
     background: var(--rt-panel);
@@ -923,43 +923,10 @@
     padding: clamp(40px, 6vw, 72px) 24px 8px;
 }
 
-/* ── Profiles ────────────────────────────────────────────────────────────── */
-.rt-profile-grid {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    gap: 34px;
-    max-width: 1040px;
-    margin: 44px auto 0;
-}
-
-@media (min-width: 860px) {
-    .rt-profile-grid {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-}
-
-.rt-profile {
-    --e: var(--rt-teal);
-    display: grid;
-    grid-template-columns: 132px minmax(0, 1fr);
-    gap: 20px;
-    padding: 22px;
-}
-
-@media (max-width: 520px) {
-    .rt-profile {
-        grid-template-columns: minmax(0, 1fr);
-    }
-}
-
-.rt-profile-media {
-    --e: var(--rt-cream);
-    display: grid;
-    place-items: center;
-    width: 132px;
-    height: 132px;
-    overflow: hidden;
-    background: var(--rt-purple);
+/* ── Our Dream Life ──────────────────────────────────────────────────────── */
+.rt-dream,
+.rt-video,
+.rt-book img {
     box-shadow:
         0 -4px 0 0 var(--e),
         0 4px 0 0 var(--e),
@@ -967,51 +934,168 @@
         4px 0 0 0 var(--e);
 }
 
-.rt-profile-media img {
+.rt-dream {
+    --e: var(--rt-teal);
+    max-width: 860px;
+    margin: 44px auto 0;
+    background: var(--rt-panel);
+}
+
+.rt-dream-art {
+    display: block;
     width: 100%;
-    height: 100%;
-    object-fit: cover;
+    height: auto;
+    border-bottom: 4px solid var(--rt-teal);
 }
 
-.rt-profile-media span {
-    font: 400 44px/1 var(--rt-pixel);
-    color: var(--rt-cream);
-    text-shadow: 4px 4px 0 var(--rt-ink);
-}
-
-.rt-profile-body {
+.rt-dream-body {
     display: flex;
     flex-direction: column;
     align-items: flex-start;
-    gap: 10px;
+    gap: 18px;
+    padding: clamp(24px, 5vw, 48px);
 }
 
-.rt-profile-body h3 {
-    margin: 4px 0 0;
+.rt-dream-body h3 {
+    margin: 0;
     font-family: var(--rt-serif);
     font-style: italic;
     font-weight: 700;
-    font-size: 25px;
-    line-height: 1.15;
+    font-size: clamp(28px, 5vw, 40px);
+    line-height: 1.1;
     color: var(--rt-cream);
 }
 
-.rt-profile-body p {
-    margin: 0 0 6px;
-    font-size: 17px;
+.rt-dream-body p,
+.rt-pondman-copy p {
+    margin: 0;
+    font-size: clamp(17px, 2.2vw, 19px);
+    line-height: 1.55;
     color: var(--rt-cream-dim);
 }
 
-.rt-profile-body .rt-btn {
-    margin: 6px 6px 6px 0;
-    padding: 13px 14px;
-    min-height: 44px;
-    font-size: 10px;
-    text-align: left;
+.rt-dream-body em,
+.rt-pondman-copy em {
+    color: var(--rt-cream);
+    letter-spacing: normal;
 }
 
-/* ── Story ───────────────────────────────────────────────────────────────── */
-.rt-stories {
+.rt-dream-body strong,
+.rt-pondman-copy strong {
+    color: var(--rt-gold);
+}
+
+.rt-dream-body .rt-players {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 12px;
+    margin-top: -10px;
+    font-weight: 700;
+    color: var(--rt-teal);
+}
+
+.rt-farm {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+}
+
+.rt-farm img {
+    flex: none;
+    width: clamp(92px, 22vw, 132px);
+    height: auto;
+}
+
+.rt-farm h4 {
+    margin: 0 0 8px;
+    font: 400 clamp(12px, 2.4vw, 15px) / 1.4 var(--rt-pixel);
+    text-transform: uppercase;
+    color: var(--rt-gold);
+}
+
+.rt-dream-body .rt-btn,
+.rt-pondman-copy .rt-btn {
+    align-self: center;
+    margin-block: 10px;
+}
+
+.rt-btn-ball {
+    flex: none;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: #fff;
+    box-shadow: inset -4px -4px 0 0 #b9c4e6;
+}
+
+@media (max-width: 520px) {
+
+    .rt-dream-body .rt-btn,
+    .rt-pondman-copy .rt-btn {
+        align-self: stretch;
+        margin-inline: 4px;
+        padding-inline: 14px;
+        font-size: 11px;
+    }
+}
+
+/* ── Once Upon a Pond: the film ──────────────────────────────────────────── */
+.rt-video {
+    --e: var(--rt-blue);
+    position: relative;
+    max-width: 960px;
+    margin: 40px auto 0;
+    background: #000;
+}
+
+.rt-video video {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 16 / 9;
+}
+
+.rt-video-play {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: end center;
+    width: 100%;
+    padding: 0 0 5%;
+    border: 0;
+    background: rgba(18, 17, 58, 0.18);
+    cursor: pointer;
+}
+
+.rt-video-icon {
+    --e: var(--rt-cream);
+    display: grid;
+    place-items: center;
+    width: clamp(52px, 11vw, 108px);
+    height: clamp(46px, 9.5vw, 92px);
+    background: var(--rt-orange);
+    color: #fff8e4;
+    box-shadow:
+        0 -4px 0 0 var(--e),
+        0 4px 0 0 var(--e),
+        -4px 0 0 0 var(--e),
+        4px 0 0 0 var(--e),
+        inset -4px -4px 0 0 #a23a22,
+        0 12px 28px rgba(0, 0, 0, 0.5);
+}
+
+.rt-video-icon .rt-arrow {
+    width: 34%;
+    height: auto;
+}
+
+.rt-video-play:hover .rt-video-icon {
+    filter: brightness(1.14);
+}
+
+/* ── The Pond Man Cometh ─────────────────────────────────────────────────── */
+.rt-pondman-grid {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     gap: 40px;
@@ -1020,143 +1104,68 @@
 }
 
 @media (min-width: 860px) {
-    .rt-stories {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 40px 34px;
+    .rt-pondman-grid {
+        grid-template-columns: minmax(0, 0.85fr) minmax(0, 1fr);
+        gap: 56px;
+        align-items: center;
     }
 }
 
-.rt-story-card {
+.rt-books {
+    display: grid;
+    grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr);
+    gap: 24px;
+    align-items: end;
+    max-width: 480px;
+    width: 100%;
+    margin: 0 auto;
+}
+
+.rt-book {
+    --e: var(--rt-gold);
+    margin: 0;
+}
+
+.rt-book-small {
     --e: var(--rt-blue);
-    display: flex;
-    flex-direction: column;
-    overflow: visible;
 }
 
-.rt-story-media {
-    position: relative;
-    aspect-ratio: 4 / 3;
-    min-height: 280px;
-    overflow: hidden;
-    background: var(--rt-navy);
-    border-bottom: 4px solid var(--rt-blue);
-}
-
-.rt-story-media img {
-    position: absolute;
-    inset: 0;
+.rt-book img {
     display: block;
     width: 100%;
-    height: 100%;
-    object-fit: cover;
-    object-position: center center;
-}
-
-.rt-story-media-contain img {
-    object-fit: contain;
-    object-position: center center;
-    background: #0b1028;
-}
-
-.rt-story-media-pond {
-    display: grid;
-    place-items: center;
-    background: linear-gradient(180deg, #2b3aa0, #3b4fc4);
-}
-
-.rt-story-media-pond .rt-lotus {
-    width: 150px;
     height: auto;
 }
 
-.rt-story-body {
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-    padding: 22px 24px 26px;
-}
-
-.rt-story-body h3 {
-    margin: 4px 0 2px;
-    font-family: var(--rt-serif);
-    font-style: italic;
-    font-weight: 700;
-    font-size: 26px;
-    line-height: 1.15;
+.rt-book figcaption {
+    margin-top: 18px;
+    min-height: 50px;
+    text-align: center;
+    font: 400 10px/1.7 var(--rt-pixel);
+    text-transform: uppercase;
     color: var(--rt-cream);
 }
 
-.rt-story-body p {
-    margin: 0;
-    font-size: 17.5px;
-    color: var(--rt-cream-dim);
+.rt-book figcaption span,
+.rt-book figcaption a {
+    display: block;
+    color: var(--rt-gold);
 }
 
-.rt-story-body .rt-tag {
-    align-self: flex-start;
-    background: var(--rt-blue);
-    color: var(--rt-ink);
-}
-
-/* ── Muddy bottoms ───────────────────────────────────────────────────────── */
-.rt-muddy-card {
-    --e: var(--rt-gold);
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    gap: 28px;
-    padding: 28px;
-    align-items: center;
-}
-
-@media (min-width: 900px) {
-    .rt-muddy-card {
-        grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
-        gap: 44px;
-        padding: 40px;
-    }
-}
-
-.rt-muddy-card .hm-sign {
-    width: 100%;
-    height: auto;
-    border: 4px solid var(--rt-cream);
-    image-rendering: pixelated;
-}
-
-.rt-muddy-copy p {
-    margin: 0 0 14px;
-    font-size: 18.5px;
-    color: var(--rt-cream-dim);
-}
-
-.rt-page .rt-muddy-copy .rt-heading {
-    margin-bottom: 20px;
-    font-size: clamp(14px, 2.4vw, 22px);
-}
-
-.rt-chaching {
+.rt-pondman-copy {
     display: flex;
-    align-items: center;
-    gap: 14px;
-    font: 400 clamp(18px, 3vw, 24px) / 1.3 var(--rt-pixel);
-    color: var(--rt-gold) !important;
-    text-transform: uppercase;
-    text-shadow: 3px 3px 0 var(--rt-ink);
+    flex-direction: column;
+    gap: 18px;
 }
 
-.rt-quantum {
-    font-family: var(--rt-serif);
-    font-style: italic;
-    font-weight: 700;
-    color: var(--rt-teal) !important;
-    font-size: 21px !important;
+.rt-pondman-copy .rt-pondman-end {
+    text-align: center;
 }
 
+/* ── Collect, give, receive, play ────────────────────────────────────────── */
 .rt-actions {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 26px 20px;
-    margin-top: 52px;
 }
 
 @media (min-width: 860px) {

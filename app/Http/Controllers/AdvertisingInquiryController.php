@@ -24,7 +24,8 @@ class AdvertisingInquiryController extends Controller
             ?: User::role(RoleEnum::ADMIN->value)->orderBy('id')->value('email');
 
         if ($recipient !== null) {
-            Mail::to($recipient)->send(new AdvertisingInquiryReceived($inquiry));
+            // The message is already saved, so a mail server that is down must not turn it into an error page.
+            rescue(fn () => Mail::to($recipient)->send(new AdvertisingInquiryReceived($inquiry)));
         }
 
         Inertia::flash('toast', ['type' => 'success', 'message' => 'Thanks! We will be in touch about advertising on the Pond.']);

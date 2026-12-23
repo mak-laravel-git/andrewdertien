@@ -16,6 +16,7 @@ use Illuminate\Database\Eloquent\Model;
 #[Fillable([
     'stripe_enabled', 'stripe_publishable_key', 'stripe_secret_key', 'stripe_webhook_secret',
     'platform_fee_percent', 'minimum_fee_cents', 'minimum_toss_cents', 'adaptive_pricing', 'minimum_withdrawal_cents', 'wallet_hold_days',
+    'farm_ball_recipient_id', 'farm_ball_fee_free',
 ])]
 #[Hidden(['stripe_secret_key', 'stripe_webhook_secret'])]
 class PaymentSetting extends Model
@@ -51,6 +52,7 @@ class PaymentSetting extends Model
             'adaptive_pricing' => 'boolean',
             'minimum_withdrawal_cents' => 'integer',
             'wallet_hold_days' => 'integer',
+            'farm_ball_fee_free' => 'boolean',
             'stripe_secret_key' => 'encrypted',
             'stripe_webhook_secret' => 'encrypted',
         ];

@@ -865,3 +865,114 @@
 .pond-auth .pond-brand em {
     color: var(--rt-cream);
 }
+
+/* ── The Farm Ball ───────────────────────────────────────────────────────── */
+.fb-intro {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 18px;
+}
+
+.fb-intro img {
+    flex: none;
+    width: 88px;
+    height: 88px;
+}
+
+.fb-intro p {
+    margin: 0;
+    font-size: 16px;
+    line-height: 1.45;
+    color: var(--rt-ink);
+}
+
+.fb-intro .fb-players {
+    margin-top: 6px;
+    font-family: var(--rt-serif);
+    font-style: italic;
+    font-weight: 700;
+}
+
+.fb-note {
+    margin: 0 0 14px;
+    font-size: 15px;
+    line-height: 1.5;
+    color: var(--rt-ink);
+}
+
+.fb-amounts {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    margin-bottom: 16px;
+}
+
+.fb-amount {
+    gap: 4px;
+    padding: 12px 8px;
+}
+
+.fb-icon {
+    font-size: 26px;
+    line-height: 1;
+}
+
+.fb-name {
+    font-size: 14px;
+    line-height: 1.25;
+}
+
+.fb-total {
+    margin: 0 0 16px;
+    padding: 12px 14px;
+    border: 3px solid var(--rt-line);
+    background: var(--rt-paper-2);
+    color: var(--rt-ink);
+}
+
+.fb-total div {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 3px 0;
+}
+
+.fb-total dt {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.fb-total dd {
+    margin: 0;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.fb-total .fb-total-sum {
+    margin-top: 6px;
+    padding-top: 8px;
+    border-top: 3px solid var(--rt-line);
+    font-size: 18px;
+    font-weight: 800;
+}
+
+.fb-skip {
+    margin-top: 14px;
+}
+
+.fb-back {
+    display: block;
+    margin: 14px auto 0;
+}
+
+/* The chosen ball and amount must be unmistakable before anyone pays. */
+:is(.pond-app, .pd-public) .tb-ball.selected,
+:is(.pond-app, .pd-public) .tb-amount.selected {
+    background: #e8b84a;
+    color: var(--rt-ink);
+}
+
+:is(.pond-app, .pd-public) .tb-amount.selected small {
+    color: var(--rt-ink);
+}

@@ -41,8 +41,8 @@ class SplashController extends Controller
         ]);
 
         // Back to the person they came to give to, so they can finish the gift.
-        if ($username = TossController::pullChosenMember($request)) {
-            return redirect()->route('members.show', ['user' => $username, 'toss' => 1]);
+        if ($destination = TossController::pullDestination($request)) {
+            return redirect()->to($destination);
         }
 
         return redirect()->route('dashboard');
