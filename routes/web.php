@@ -194,6 +194,10 @@ Route::middleware(['auth', 'verified'])->group(function () {
                 ->middleware('permission:'.PermissionEnum::PAYMENTS_INDEX->value);
             Route::post('payments/{purchase}/refund', 'refund')->name('payments.refund')
                 ->middleware('permission:'.PermissionEnum::PAYMENTS_REFUND->value);
+            Route::delete('payments/test', 'destroyAllTests')->name('payments.destroy-tests')
+                ->middleware('permission:'.PermissionEnum::PAYMENTS_DELETE->value);
+            Route::delete('payments/{purchase}', 'destroy')->name('payments.destroy')
+                ->middleware('permission:'.PermissionEnum::PAYMENTS_DELETE->value);
         });
 
         // Withdrawals: members ask for money in their wallet, and an admin pays it out by hand.

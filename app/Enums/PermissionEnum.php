@@ -40,6 +40,7 @@ enum PermissionEnum: string
     case PONDS_DELETE = 'ponds.delete';
     case PAYMENTS_INDEX = 'payments.index';
     case PAYMENTS_REFUND = 'payments.refund';
+    case PAYMENTS_DELETE = 'payments.delete';
     case PAYMENT_SETTINGS_VIEW = 'payment-settings.view';
     case PAYMENT_SETTINGS_EDIT = 'payment-settings.edit';
     case WITHDRAWALS_INDEX = 'withdrawals.index';
@@ -109,6 +110,7 @@ enum PermissionEnum: string
 
             self::PAYMENTS_INDEX,
             self::PAYMENTS_REFUND,
+            self::PAYMENTS_DELETE,
             self::PAYMENT_SETTINGS_VIEW,
             self::PAYMENT_SETTINGS_EDIT,
             self::WITHDRAWALS_INDEX,

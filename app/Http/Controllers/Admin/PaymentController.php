@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Enums\PayoutStatus;
+use App\Enums\PermissionEnum;
 use App\Enums\PurchaseStatus;
 use App\Http\Controllers\Controller;
 use App\Models\Pond;
@@ -10,9 +11,12 @@ use App\Models\PondPurchase;
 use App\Support\Payments\PaymentGatewayException;
 use App\Support\Payments\PaymentPeriod;
 use App\Support\Payments\PondCheckout;
+use App\Support\Payments\TestPayments;
+use App\Support\Wallet\WalletException;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Str;
 use Inertia\Inertia;
 use Inertia\Response;
 use Symfony\Component\HttpFoundation\StreamedResponse;
@@ -22,7 +26,7 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
  */
 class PaymentController extends Controller
 {
-    public function index(Request $request): Response
+    public function index(Request $request, TestPayments $testPayments): Response
     {
         $period = PaymentPeriod::fromRequest($request);
         $status = PurchaseStatus::tryFrom((string) $request->query('status'));
@@ -45,6 +49,8 @@ class PaymentController extends Controller
                 'refunded_cents' => $this->sumFor($request, $period, PurchaseStatus::REFUNDED),
                 'pending' => $this->filtered($request, $period)->where('status', PurchaseStatus::PENDING)->count(),
             ],
+            'testCount' => $testPayments->count(),
+            'canDelete' => $request->user()->can(PermissionEnum::PAYMENTS_DELETE->value),
             'currency' => config('payments.currency'),
             'ponds' => Pond::withTrashed()->orderBy('name')->get(['id', 'name']),
             'filters' => [
@@ -128,6 +134,38 @@ class PaymentController extends Controller
         }
 
         return redirect()->back();
+    }
+
+    /**
+     * Delete a payment made in test mode. A real one is never deleted.
+     */
+    public function destroy(PondPurchase $purchase, TestPayments $testPayments): RedirectResponse
+    {
+        try {
+            $testPayments->delete($purchase);
+
+            Inertia::flash('toast', ['type' => 'success', 'message' => "Test payment {$purchase->reference} deleted."]);
+        } catch (WalletException $exception) {
+            Inertia::flash('toast', ['type' => 'error', 'message' => $exception->getMessage()]);
+        }
+
+        return redirect()->back();
+    }
+
+    /**
+     * Delete every payment made in test mode, whatever the page is filtered to.
+     */
+    public function destroyAllTests(TestPayments $testPayments): RedirectResponse
+    {
+        ['deleted' => $deleted, 'kept' => $kept] = $testPayments->deleteAll();
+
+        $message = $deleted.' test '.Str::plural('payment', $deleted).' deleted.';
+
+        Inertia::flash('toast', $kept === 0
+            ? ['type' => 'success', 'message' => $message]
+            : ['type' => 'error', 'message' => "{$message} {$kept} could not be deleted. Delete them one at a time to see why."]);
+
+        return to_route('admin.payments.index');
     }
 
     /**
