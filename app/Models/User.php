@@ -8,6 +8,7 @@ use App\Enums\Interest;
 use App\Enums\PurchaseStatus;
 use App\Enums\RoleEnum;
 use Database\Factories\UserFactory;
+use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Attributes\Scope;
@@ -16,9 +17,12 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Support\Facades\Password;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\ValidationException;
 use Laravel\Fortify\TwoFactorAuthenticatable;
 use Spatie\Permission\Traits\HasRoles;
+use Symfony\Component\Mailer\Exception\TransportExceptionInterface;
 
 #[Fillable([
     'name', 'username', 'email', 'phone', 'password', 'avatar', 'location', 'date_of_birth',
@@ -204,6 +208,26 @@ class User extends Authenticatable
     public function withdrawalRequests(): HasMany
     {
         return $this->hasMany(WithdrawalRequest::class);
+    }
+
+    /**
+     * Email the member their password reset link. If the mail server is down they are told so and can
+     * try again straight away, instead of landing on an error page.
+     *
+     * @param  string  $token
+     *
+     * @throws ValidationException
+     */
+    public function sendPasswordResetNotification(#[\SensitiveParameter] $token): void
+    {
+        try {
+            $this->notify(new ResetPassword($token));
+        } catch (TransportExceptionInterface $exception) {
+            report($exception);
+            Password::broker(config('fortify.passwords'))->deleteToken($this);
+
+            throw ValidationException::withMessages(['email' => 'We could not send the email just now. Please try again in a few minutes.']);
+        }
     }
 
     /**

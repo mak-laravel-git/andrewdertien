@@ -75,6 +75,22 @@ class FeeSettings
     }
 
     /**
+     * The member an admin chose to receive every Farm Ball.
+     */
+    public function farmBallRecipientId(): ?int
+    {
+        return $this->row()?->farm_ball_recipient_id;
+    }
+
+    /**
+     * Whether the platform leaves its fee off Farm Balls.
+     */
+    public function farmBallIsFeeFree(): bool
+    {
+        return (bool) ($this->row()?->farm_ball_fee_free ?? true);
+    }
+
+    /**
      * What the toss screens need to explain the fee to a giver.
      *
      * @return array{percent: float, minimum_fee_cents: int, minimum_toss_cents: int, processing_percent: float, processing_fixed_cents: int, adaptive_pricing: bool}

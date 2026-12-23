@@ -5,10 +5,10 @@ namespace App\Http\Controllers\Member;
 use App\Enums\PondCategory;
 use App\Enums\PurchaseStatus;
 use App\Http\Controllers\Controller;
-use App\Models\Pond;
 use App\Models\PondPurchase;
 use App\Models\User;
 use App\Notifications\BallReceived;
+use App\Support\Payments\FarmBall;
 use Illuminate\Http\Request;
 use Illuminate\Support\Arr;
 use Inertia\Inertia;
@@ -21,9 +21,9 @@ class PondController extends Controller
 {
     /**
      * Every published ball a member can choose, including ones hidden from the public site.
-     * Passing ?to=username starts a toss for that member.
+     * Passing ?to=username starts a toss for that member, and ?toss=farm opens the Farm Ball.
      */
-    public function index(Request $request): Response
+    public function index(Request $request, FarmBall $farmBall): Response
     {
         $category = PondCategory::tryFrom((string) $request->query('category'));
 
@@ -33,13 +33,20 @@ class PondController extends Controller
             ->where('username', (string) $request->query('to'))
             ->first();
 
+        $offer = $farmBall->forToss($request->user());
+        $wantsFarmBall = $request->query('toss') === PondCategory::FARM->value;
+
+        if ($wantsFarmBall && ! $offer) {
+            Inertia::flash('toast', ['type' => 'info', 'message' => 'The Farm Ball cannot be tossed right now.']);
+        }
+
         return Inertia::render('pond/member/ponds', [
-            'ponds' => Pond::query()
-                ->published()
+            'ponds' => $farmBall->ballsFor($request->user())
                 ->when($category, fn ($query) => $query->where('category', $category))
-                ->ordered()
                 ->get()
                 ->map->toCard(),
+            'farmBall' => $offer,
+            'openBallId' => $wantsFarmBall ? ($offer['ball']['id'] ?? null) : null,
             'recipient' => $recipient?->toRecipient(),
             'members' => User::query()
                 ->discoverable()
@@ -48,7 +55,7 @@ class PondController extends Controller
                 ->limit(500)
                 ->get()
                 ->map->toRecipient(),
-            'categories' => collect(PondCategory::cases())
+            'categories' => collect(PondCategory::offered())
                 ->map(fn (PondCategory $option): array => ['value' => $option->value, 'label' => $option->label()]),
             'filters' => ['category' => $category?->value ?? ''],
         ]);

@@ -3,81 +3,40 @@ import {
     AdvertiseCallout,
     AdvertiseLink,
 } from '@/components/pond/advertise-callout';
-import { FriendswoodSign } from '@/components/pond/dusk-scene';
 import {
     ArcadeHud,
     ArcadePondScene,
     PixelArrow,
-    PixelLotus,
     PixelSprite,
 } from '@/components/pond/pixel-art';
 import type { PixelSpriteName } from '@/components/pond/pixel-art';
 import { useScrollReveal } from '@/components/pond/pond-motion';
 import { PublicNavActions } from '@/components/pond/public-shell';
+import { StoryVideo } from '@/components/pond/story-video';
 import { Brand } from '@/components/pond/ui';
-import { dashboard, register, toss } from '@/routes';
+import { dashboard, farmBall, register } from '@/routes';
+import { edit as editProfile } from '@/routes/member-profile';
 import { index as exploreMembers } from '@/routes/members';
 import { index as pondsIndex } from '@/routes/ponds';
 
+/** The balls on offer, in the same colours as on The Balls page. */
 const ballTiles = [
-    { title: 'Dreams', tone: 'dreams', image: '/askupon/balls/golf-blue.svg' },
-    { title: 'Fun', tone: 'fun', image: '/askupon/balls/golf-purple.svg' },
-    { title: 'Treats', tone: 'treats', image: '/askupon/balls/golf-gold.svg' },
-    { title: 'Boost', tone: 'boost', image: '/askupon/balls/golf-white.svg' },
-    { title: 'Flirt', tone: 'flirt', image: '/askupon/balls/golf-flirt.svg' },
     {
-        title: 'Support a Creator',
-        tone: 'creator',
-        image: '/askupon/balls/golf-aqua.svg',
+        title: 'Dream',
+        tone: 'dreams',
+        image: '/askupon/balls/golf-violet.svg',
     },
-];
-
-const stories = [
+    { title: 'Fun', tone: 'fun', image: '/askupon/balls/golf-sky.svg' },
     {
-        title: 'The Boy and the Pond',
-        image: '/askupon/story/boy.jpg',
-        alt: 'Andrew as a small boy in a striped shirt',
-        position: '50% 32%',
-        fit: 'cover' as const,
-        paragraphs: [
-            'At 10, I snuck out at night, met my friends, collected golf balls from a pond, and sold them back to golfers.',
-            'Making money was fun. It was an adventure!',
-            'Then came adulthood. And getting a real job.',
-        ],
+        title: 'Treat',
+        tone: 'treats',
+        image: '/askupon/balls/golf-orange.svg',
     },
+    { title: 'Boost', tone: 'boost', image: '/askupon/balls/golf-lime.svg' },
     {
-        title: 'The Hard Road',
-        image: '/askupon/story/book-cover.jpg',
-        alt: 'Cover of Andrew Dertien’s book Uber Dick: Down and Out in San Francisco',
-        position: '50% 50%',
-        fit: 'contain' as const,
-        paragraphs: [
-            'Years later came loss, struggle, and rebuilding while supporting my kids.',
-        ],
-    },
-    {
-        title: 'My Son’s Vision',
-        image: '/askupon/story/james.jpg',
-        alt: 'James, Andrew’s son',
-        position: '50% 30%',
-        fit: 'cover' as const,
-        paragraphs: [
-            'My son James has a dream. He wants to spend his last year of high school outside the city, on a piece of land where he can raise dogs, grow food, and learn to live off the land.',
-            'That curriculum sure does beat SF public schools.',
-            'And that’s my dream too! I’ve wanted to leave San Francisco for years.',
-        ],
-    },
-    {
-        title: 'Ask Upon a Pond',
-        image: null,
-        alt: '',
-        position: '',
-        fit: 'cover' as const,
-        paragraphs: [
-            'So how are we going to make it happen?',
-            'Start a GoFundMe? Eh. Why not create our own thing?',
-            'A place where people can connect, share their worlds, give, receive, and help each other make things happen.',
-        ],
+        title: 'The Farm Ball',
+        tone: 'farm',
+        image: '/askupon/balls/golf-farm.webp',
     },
 ];
 
@@ -104,41 +63,26 @@ const actions: { title: string; sprite: PixelSpriteName; body: string }[] = [
     },
 ];
 
-/** Placeholder profiles until James and Andrew send the real ones. */
-const sampleProfiles = [
-    {
-        name: 'James',
-        username: 'james',
-        image: '/askupon/story/james.jpg',
-        position: '45% 30%',
-        dream: 'Spend my last year of high school outside the city, on a piece of land where I can raise dogs, grow food, and learn to live off the land.',
-    },
-    {
-        name: 'Andrew',
-        username: 'andrew',
-        image: null,
-        position: '',
-        dream: 'Leave San Francisco, build a life on a little land of our own, and help others make things happen along the way.',
-    },
-];
-
 const howItWorks = [
     {
         title: 'Choose a Ball',
-        ball: 'blue',
-        body: 'Dream, Fun, Treat or Boost. Pick the one that feels right.',
+        ball: 'violet',
+        body: 'Dream, Fun, Treat, Boost or the Farm Ball. Pick the one that feels right.',
     },
     {
         title: 'Choose an Amount',
-        ball: 'purple',
+        ball: 'sky',
         body: 'Any ball can be any amount, starting at a dollar.',
     },
     {
         title: 'Toss It',
-        ball: 'aqua',
+        ball: 'orange',
         body: 'Send it their way and watch the ripples spread.',
     },
 ];
+
+/** 11:11 SOUL, Volume I: Just Texas. */
+const justTexasUrl = 'https://a.co/d/0bqz2TXG';
 
 function golfBall(color: string): string {
     return `/askupon/balls/golf-${color}.svg`;
@@ -147,9 +91,10 @@ function golfBall(color: string): string {
 export default function Welcome() {
     const { auth } = usePage().props;
     const joinHref = auth?.user ? dashboard() : register();
+    const profileHref = auth?.user ? editProfile() : register();
 
     useScrollReveal(
-        '.rt-tile, .rt-story-card, .rt-muddy-copy, .rt-action, .rt-imagine h2, .rt-profile, .rt-final h2, .rt-step',
+        '.rt-tile, .rt-dream, .rt-book, .rt-pondman-copy, .rt-action, .rt-imagine h2, .rt-final h2, .rt-step',
     );
 
     return (
@@ -295,132 +240,191 @@ export default function Welcome() {
             <section
                 className="rt-profiles"
                 id="dream-life"
-                aria-labelledby="rt-profiles-title"
+                aria-labelledby="rt-dream-title"
             >
-                <h2 id="rt-profiles-title" className="rt-heading">
-                    <span>Dream Life Profiles</span>
+                <h2 id="rt-dream-title" className="rt-heading">
+                    <span>Our Dream Life</span>
                 </h2>
-                <p className="rt-subheading">
-                    See how it works with two real profiles.
-                </p>
-                <div className="rt-profile-grid">
-                    {sampleProfiles.map((profile) => (
-                        <article
-                            key={profile.name}
-                            className="rt-profile"
-                            aria-label={`${profile.name}’s Dream Life profile`}
+                <article className="rt-dream">
+                    <img
+                        className="rt-dream-art"
+                        src="/askupon/story/dream-life.webp"
+                        alt="Andrew and James with their dog Peter, beside the pond at sunset"
+                        width={1536}
+                        height={1024}
+                        loading="lazy"
+                    />
+                    <div className="rt-dream-body">
+                        <h3>Father. Son. Peter.</h3>
+                        <p className="rt-players">
+                            Three players. One dream.{' '}
+                            <PixelSprite name="gamepad" size={3} />
+                        </p>
+                        <p>
+                            Born and raised in San Francisco, James wants to
+                            spend his senior year of high school outside the
+                            city, on a piece of land where raising dogs, growing
+                            food, and learning to live off the land become part
+                            of his curriculum.
+                        </p>
+                        <p>
+                            <em>
+                                Maybe even have a rooster for an alarm clock.
+                            </em>
+                        </p>
+                        <p>
+                            As it turns out, his dad, Andrew, has been wanting
+                            to leave the city for years.
+                        </p>
+                        <p>
+                            So how does a father-and-son team make a dream like
+                            that happen?
+                        </p>
+                        <p>
+                            <strong>They build a Pond.</strong>
+                            <br />
+                            For themselves. And for you.
+                        </p>
+                        <p>Help us get out of San Francisco!</p>
+                        <div className="rt-farm">
+                            <img
+                                src="/askupon/balls/golf-farm.webp"
+                                alt=""
+                                width={384}
+                                height={384}
+                                loading="lazy"
+                            />
+                            <div>
+                                <h4>The Farm Ball</h4>
+                                <p>
+                                    Help a father and son trade the city for the
+                                    country.
+                                </p>
+                            </div>
+                        </div>
+                        <Link
+                            href={farmBall()}
+                            className="rt-btn rt-btn-gold rt-btn-big"
                         >
-                            <div className="rt-profile-media">
-                                {profile.image ? (
-                                    <img
-                                        src={profile.image}
-                                        alt={`${profile.name}`}
-                                        style={{
-                                            objectPosition: profile.position,
-                                        }}
-                                        loading="lazy"
-                                    />
-                                ) : (
-                                    <span aria-hidden="true">
-                                        {profile.name.charAt(0)}
-                                    </span>
-                                )}
-                            </div>
-                            <div className="rt-profile-body">
-                                <span className="rt-tag">Dream Life</span>
-                                <h3>{profile.name}&rsquo;s Dream Life</h3>
-                                <p>&ldquo;{profile.dream}&rdquo;</p>
-                                <Link
-                                    href={toss(profile.username)}
-                                    className="rt-btn rt-btn-gold"
-                                >
-                                    Toss {profile.name} a Ball <PixelArrow />
-                                </Link>
-                            </div>
-                        </article>
-                    ))}
-                </div>
+                            <span className="rt-btn-ball" aria-hidden="true" />
+                            Toss Us a Farm Ball <PixelArrow />
+                        </Link>
+                    </div>
+                </article>
             </section>
 
-            <section className="rt-once" id="once-upon-a-pond">
-                <h2 className="rt-heading">
+            <section
+                className="rt-once"
+                id="once-upon-a-pond"
+                aria-labelledby="rt-once-title"
+            >
+                <h2 id="rt-once-title" className="rt-heading">
                     <span>Once Upon a Pond</span>
                 </h2>
                 <p className="rt-subheading">The story behind the Pond.</p>
-                <div className="rt-stories">
-                    {stories.map((story, index) => (
-                        <article key={story.title} className="rt-story-card">
-                            <div
-                                className={`rt-story-media ${story.image ? '' : 'rt-story-media-pond'} ${story.fit === 'contain' ? 'rt-story-media-contain' : ''}`}
-                            >
-                                {story.image ? (
-                                    <img
-                                        src={story.image}
-                                        alt={story.alt}
-                                        style={{
-                                            objectPosition: story.position,
-                                            objectFit: story.fit,
-                                        }}
-                                        loading="lazy"
-                                    />
-                                ) : (
-                                    <PixelLotus />
-                                )}
-                            </div>
-                            <div className="rt-story-body">
-                                <span className="rt-tag">
-                                    Chapter {index + 1}
-                                </span>
-                                <h3>{story.title}</h3>
-                                {story.paragraphs.map((paragraph) => (
-                                    <p key={paragraph}>{paragraph}</p>
-                                ))}
-                            </div>
-                        </article>
-                    ))}
-                </div>
+                <StoryVideo />
             </section>
 
-            <section className="rt-muddy" id="muddy-bottoms">
-                <div className="rt-muddy-card">
-                    <FriendswoodSign />
-                    <div className="rt-muddy-copy">
-                        <h2 className="rt-heading rt-heading-left">
-                            <span>Let&rsquo;s Talk Muddy Bottoms</span>
-                        </h2>
+            <section
+                className="rt-pondman"
+                id="the-pond-man-cometh"
+                aria-labelledby="rt-pondman-title"
+            >
+                <h2 id="rt-pondman-title" className="rt-heading">
+                    <span>The Pond Man Cometh</span>
+                </h2>
+                <div className="rt-pondman-grid">
+                    <div className="rt-books">
+                        <figure className="rt-book">
+                            <img
+                                src="/askupon/story/pond-man.webp"
+                                alt="Cover of 11:11 SOUL, Volume II: The Pond Man Cometh"
+                                width={800}
+                                height={1200}
+                                loading="lazy"
+                            />
+                            <figcaption>
+                                Volume II <span>Coming soon</span>
+                            </figcaption>
+                        </figure>
+                        <figure className="rt-book rt-book-small">
+                            <a
+                                href={justTexasUrl}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                            >
+                                <img
+                                    src="/askupon/story/just-texas.webp"
+                                    alt="Cover of 11:11 SOUL, Volume I: Just Texas"
+                                    width={800}
+                                    height={1200}
+                                    loading="lazy"
+                                />
+                            </a>
+                            <figcaption>
+                                Volume I{' '}
+                                <a
+                                    href={justTexasUrl}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                >
+                                    Get it on Amazon
+                                </a>
+                            </figcaption>
+                        </figure>
+                    </div>
+                    <div className="rt-pondman-copy">
                         <p>
-                            Back in Friendswood, Texas, we&rsquo;d wade barefoot
-                            into muddy ponds in the humid summer heat, feeling
-                            around with our feet.
+                            After 25 years in San Francisco, I&rsquo;m throwing
+                            my hat into the startup ring. If you can&rsquo;t
+                            beat &rsquo;em, join &rsquo;em!
                         </p>
                         <p>
-                            And then we&rsquo;d feel it. Something round.
-                            Something solid.
-                        </p>
-                        <p>A golf ball!</p>
-                        <p className="rt-chaching">
-                            <PixelSprite name="coin" size={4} /> Cha-ching!
+                            I&rsquo;m the CEO of Ask Upon a Pond. My son is my
+                            co-founder. And I&rsquo;ll be documenting our
+                            adventures as we build it together.
                         </p>
                         <p>
-                            Finding those golf balls felt like discovering
-                            treasure. A little money. A little adventure. A
-                            whole lot of possibility.
+                            Volume One, 11:11 SOUL — Just Texas, tells the story
+                            of my first startup at ten years old. Sneaking out
+                            of the house with my friends, retrieving golf balls
+                            from a pond, and selling them back to golfers. The
+                            adventures, the obstacles, and those glorious
+                            moments spent counting our cash.
                         </p>
                         <p>
-                            That&rsquo;s the feeling we want to bring to the
+                            Forty-something years later, I&rsquo;m back at the
                             Pond.
                         </p>
                         <p>
-                            Every time you collect a ball. Give a ball. Receive
-                            a ball.
+                            <strong>
+                                Read how it all began.
+                                <br />
+                                Help write what happens next.
+                            </strong>
                         </p>
-                        <p className="rt-quantum">
-                            Maybe they&rsquo;re quantum balls. Part money. Part
-                            hope. Who knows how far one might go?
+                        <Link
+                            href={profileHref}
+                            className="rt-btn rt-btn-gold rt-btn-big"
+                        >
+                            Create a Profile <PixelArrow />
+                        </Link>
+                        <p className="rt-pondman-end">
+                            Share your dreams here on the Pond.
+                        </p>
+                        <p className="rt-pondman-end">
+                            <em>Who knows? You might wind up</em>
+                            <br />
+                            in the next volume.
                         </p>
                     </div>
                 </div>
+            </section>
 
+            <section
+                className="rt-ways"
+                aria-label="Collect, give, receive and play"
+            >
                 <div className="rt-actions">
                     {actions.map((action) => (
                         <article key={action.title} className="rt-action">

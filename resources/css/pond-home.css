@@ -4,13 +4,6 @@
     display: none;
 }
 
-.hm-sign {
-    width: 100%;
-    max-width: 440px;
-    margin-inline: auto;
-    height: auto;
-}
-
 /* ── Advertising: the menu item and the homepage banner ─────────────────── */
 .pond-advertise-link {
     position: relative;

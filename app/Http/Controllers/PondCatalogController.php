@@ -28,7 +28,7 @@ class PondCatalogController extends Controller
 
     public function show(Pond $pond): Response
     {
-        abort_unless($pond->is_published && $pond->show_on_frontend, 404);
+        abort_unless($pond->canBeTossed() && $pond->show_on_frontend, 404);
 
         return Inertia::render('pond/ponds/show', [
             'pond' => $pond->toCard(),

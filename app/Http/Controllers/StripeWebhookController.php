@@ -8,6 +8,7 @@ use App\Support\Payments\PondCheckout;
 use App\Support\Payments\StripeGateway;
 use App\Support\Payments\StripeSettings;
 use App\Support\Wallet\WalletReversal;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Log;
@@ -74,14 +75,11 @@ class StripeWebhookController extends Controller
             return;
         }
 
-        $purchase = $this->findByPaymentIntent($charge['payment_intent']);
-
-        if ($purchase?->isPaid()) {
+        foreach ($this->findByPaymentIntent($charge['payment_intent'])->filter->isPaid() as $purchase) {
             // The buyer already has their money back, so the member's share has to come back too.
             $reversal->undoQuietly($purchase);
 
-            // Stripe reports the amount in the currency the buyer paid in.
-            $checkout->markRefunded($purchase, isset($charge['amount_refunded']) ? $purchase->toPricedCents((int) $charge['amount_refunded']) : null);
+            $checkout->markRefunded($purchase, $this->returnedCents($purchase, $charge['amount_refunded'] ?? null));
         }
     }
 
@@ -94,12 +92,20 @@ class StripeWebhookController extends Controller
      */
     private function disputeChanged(string $type, array $dispute, PondCheckout $checkout, WalletReversal $reversal): void
     {
-        $purchase = empty($dispute['payment_intent']) ? null : $this->findByPaymentIntent($dispute['payment_intent']);
-
-        if (! $purchase) {
+        if (empty($dispute['payment_intent'])) {
             return;
         }
 
+        foreach ($this->findByPaymentIntent($dispute['payment_intent']) as $purchase) {
+            $this->disputeChangedFor($purchase, $type, $dispute, $checkout, $reversal);
+        }
+    }
+
+    /**
+     * @param  array<string, mixed>  $dispute
+     */
+    private function disputeChangedFor(PondPurchase $purchase, string $type, array $dispute, PondCheckout $checkout, WalletReversal $reversal): void
+    {
         $status = (string) ($dispute['status'] ?? 'needs_response');
 
         $purchase->update([
@@ -116,19 +122,35 @@ class StripeWebhookController extends Controller
 
         if ($status === 'lost' && $purchase->isPaid()) {
             $reversal->undoQuietly($purchase);
-            $checkout->markRefunded($purchase, isset($dispute['amount']) ? $purchase->toPricedCents((int) $dispute['amount']) : null);
+            $checkout->markRefunded($purchase, $this->returnedCents($purchase, $dispute['amount'] ?? null));
         } elseif ($status === 'won' && $purchase->recipient_id) {
             // Nothing is owed back, so a share that was held back for the dispute can now be credited.
             CreditWallet::dispatch($purchase->id);
         }
     }
 
-    private function findByPaymentIntent(string $paymentIntent): ?PondPurchase
+    /**
+     * What the buyer got back for this purchase, in the currency it is priced in. Stripe reports the
+     * amount for the whole payment, in the currency the buyer paid in; when that payment covered
+     * another ball as well, this purchase came back in full.
+     */
+    private function returnedCents(PondPurchase $purchase, ?int $amount): ?int
+    {
+        return $amount === null || $purchase->sharesPayment() ? null : $purchase->toPricedCents($amount);
+    }
+
+    /**
+     * The purchase a payment was for, and the Farm Ball added to it if there was one.
+     *
+     * @return Collection<int, PondPurchase>
+     */
+    private function findByPaymentIntent(string $paymentIntent): Collection
     {
         return PondPurchase::query()
             ->where('gateway', StripeGateway::NAME)
             ->where('gateway_payment_id', $paymentIntent)
-            ->first();
+            ->orderBy('id')
+            ->get();
     }
 
     /**

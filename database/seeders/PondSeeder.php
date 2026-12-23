@@ -35,6 +35,7 @@ class PondSeeder extends Seeder
             ['name' => 'Fun Ball', 'tagline' => 'Help support me in enjoying an experience.', 'description' => 'A ball for hobbies, interests and experiences you would love to have.', 'category' => PondCategory::FUN, 'price_cents' => 2000],
             ['name' => 'Treat Ball', 'tagline' => 'Perhaps a coffee, lunch, or something small.', 'description' => 'A ball for everyday little pleasures, such as coffee, a meal or a gallon of gas.', 'category' => PondCategory::TREATS, 'price_cents' => 500],
             ['name' => 'Boost Ball', 'tagline' => 'I get by with a little help from my friends.', 'description' => 'A ball for when a little help would make a difference: groceries, transportation, bills.', 'category' => PondCategory::BOOST, 'price_cents' => 5000],
+            ['name' => 'Farm Ball', 'tagline' => 'Help a father and son trade the city for the country.', 'description' => 'Father. Son. Peter. Three players. One dream. Every Farm Ball goes to the founders of the Pond.', 'category' => PondCategory::FARM, 'price_cents' => 500],
         ];
     }
 }

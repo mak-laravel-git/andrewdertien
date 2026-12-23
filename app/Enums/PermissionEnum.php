@@ -48,6 +48,8 @@ enum PermissionEnum: string
     case WALLETS_ADJUST = 'wallets.adjust';
     case INQUIRIES_INDEX = 'inquiries.index';
     case INQUIRIES_MANAGE = 'inquiries.manage';
+    case MAIL_SETTINGS_VIEW = 'mail-settings.view';
+    case MAIL_SETTINGS_EDIT = 'mail-settings.edit';
 
     // MEMBER: CHOOSING AND BUYING PONDS
     case MEMBER_PONDS_VIEW = 'member-ponds.view';
@@ -132,7 +134,9 @@ enum PermissionEnum: string
             self::SETTINGS_DELETE,
             self::SETTINGS_IMPORT,
             self::SETTINGS_EXPORT,
-            self::SETTINGS_PRINT => 'Settings',
+            self::SETTINGS_PRINT,
+            self::MAIL_SETTINGS_VIEW,
+            self::MAIL_SETTINGS_EDIT => 'Settings',
         };
     }
 

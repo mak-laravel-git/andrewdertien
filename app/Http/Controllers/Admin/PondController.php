@@ -139,7 +139,7 @@ class PondController extends Controller
     {
         return [
             'categories' => array_map(
-                fn (PondCategory $category): array => ['value' => $category->value, 'label' => $category->label()],
+                fn (PondCategory $category): array => ['value' => $category->value, 'label' => $category->label().($category->isOffered() ? '' : ' (not on offer yet)')],
                 PondCategory::cases(),
             ),
             'artwork' => Pond::artwork(),

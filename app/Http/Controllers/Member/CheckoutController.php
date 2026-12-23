@@ -22,12 +22,12 @@ class CheckoutController extends Controller
      */
     public function store(StoreCheckoutRequest $request, Pond $pond, PondCheckout $checkout): Response
     {
-        abort_unless($pond->is_published, 404);
+        abort_unless($pond->canBeTossed(), 404);
 
         $recipient = $request->filled('recipient_id') ? User::find($request->integer('recipient_id')) : null;
 
         try {
-            return Inertia::location($checkout->start($request->user(), $pond, $request->amountCents(), $recipient));
+            return Inertia::location($checkout->start($request->user(), $pond, $request->amountCents(), $recipient, $request->farmBallCents()));
         } catch (PaymentGatewayException $exception) {
             Inertia::flash('toast', ['type' => 'error', 'message' => $exception->getMessage()]);
 
@@ -43,6 +43,8 @@ class CheckoutController extends Controller
     {
         $this->authorizeBuyer($request, $purchase);
 
+        $purchase = $purchase->lead();
+
         try {
             $status = $gateways->for($purchase->gateway)->fetchStatus($purchase);
 
@@ -57,6 +59,10 @@ class CheckoutController extends Controller
             $message = $purchase->recipient_name
                 ? "Payment received. Your {$purchase->pond_name} is on its way to {$purchase->recipient_name}!"
                 : "Payment received. Your {$purchase->pond_name} has been tossed into the Pond!";
+
+            if ($purchase->addOn) {
+                $message .= ' Thank you for the Farm Ball too!';
+            }
 
             Inertia::flash('toast', ['type' => 'success', 'message' => $message]);
 

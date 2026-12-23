@@ -267,6 +267,16 @@ const coinRows = [
     '..KKKK..',
 ];
 
+const gamepadRows = [
+    'BBBBBBBBBBBB',
+    'BBBKBBBBBBBB',
+    'BBKKKBBBBooB',
+    'BBBKBBBBBooB',
+    'BBBBBBBBBBBB',
+    'BBBKKKKKKBBB',
+    'BBB......BBB',
+];
+
 const giftRows = [
     '.KKK..KKK.',
     'KppKKKKppK',
@@ -654,6 +664,7 @@ const spriteMap = {
     invader: invaderRows,
     book: bookRows,
     coin: coinRows,
+    gamepad: gamepadRows,
     gift: giftRows,
     bubble: bubbleRows,
     spark: sparkRows,

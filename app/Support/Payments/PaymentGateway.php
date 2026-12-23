@@ -15,6 +15,8 @@ interface PaymentGateway
     public function name(): string;
 
     /**
+     * Open one checkout for this purchase and any Farm Ball added to it.
+     *
      * @throws PaymentGatewayException
      */
     public function createCheckout(PondPurchase $purchase, string $returnUrl, string $cancelUrl): CheckoutSession;
@@ -43,6 +45,7 @@ interface PaymentGateway
 
     /**
      * What a paid purchase came to once the provider settled it, including the provider's own fee.
+     * For a payment that covered two purchases this is only the given one's part.
      *
      * @throws PaymentGatewayException
      */

@@ -32,6 +32,8 @@ export type PaymentStatus =
 
 export type PaymentRow = {
     reference: string;
+    /** A Farm Ball added at checkout, paid for together with another ball. */
+    is_add_on: boolean;
     user_id: number | null;
     buyer_name: string;
     buyer_email: string;
@@ -262,6 +264,9 @@ export function PaymentsTable({
                                     <strong>{row.pond_name}</strong>
                                     {row.recipient_name && (
                                         <small>For {row.recipient_name}</small>
+                                    )}
+                                    {row.is_add_on && (
+                                        <small>Added at checkout</small>
                                     )}
                                     {row.is_test && (
                                         <span

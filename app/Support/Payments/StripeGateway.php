@@ -40,23 +40,31 @@ class StripeGateway implements PaymentGateway
                     // Prices are in dollars; a buyer abroad may see and pay in their own currency.
                     'adaptive_pricing' => ['enabled' => app(FeeSettings::class)->adaptivePricing() ? 'true' : 'false'],
                     'customer_email' => $purchase->buyer_email,
-                    'line_items' => [[
-                        'quantity' => 1,
-                        'price_data' => [
-                            'currency' => $purchase->currency,
-                            'unit_amount' => $purchase->amount_cents,
-                            'product_data' => [
-                                'name' => $purchase->recipient_name
-                                    ? "{$purchase->pond_name} for {$purchase->recipient_name}"
-                                    : $purchase->pond_name,
-                            ],
-                        ],
-                    ]],
+                    'line_items' => $purchase->samePayment()->map($this->lineItem(...))->all(),
                     'metadata' => ['purchase_reference' => $purchase->reference],
                 ]),
         );
 
         return new CheckoutSession($session['id'], $session['url']);
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function lineItem(PondPurchase $purchase): array
+    {
+        return [
+            'quantity' => 1,
+            'price_data' => [
+                'currency' => $purchase->currency,
+                'unit_amount' => $purchase->amount_cents,
+                'product_data' => [
+                    'name' => $purchase->recipient_name
+                        ? "{$purchase->pond_name} for {$purchase->recipient_name}"
+                        : $purchase->pond_name,
+                ],
+            ],
+        ];
     }
 
     public function fetchStatus(PondPurchase $purchase): CheckoutStatus
@@ -85,7 +93,8 @@ class StripeGateway implements PaymentGateway
 
         // Leaving the amount out refunds everything; a smaller amount keeps the platform fee. The amount
         // is in the currency the buyer paid in, so a buyer who paid in euros is refunded the same share in euros.
-        if ($amountCents < $purchase->amount_cents) {
+        // A payment that covered two balls always needs the amount, or refunding one would refund both.
+        if ($amountCents < $purchase->amount_cents || $purchase->sharesPayment()) {
             $fields['amount'] = $purchase->toBuyerCents($amountCents);
         }
 
@@ -115,7 +124,7 @@ class StripeGateway implements PaymentGateway
             throw new PaymentGatewayException('Stripe has not finished settling this payment yet.');
         }
 
-        return new ChargeSettlement(
+        $settlement = new ChargeSettlement(
             chargeId: $charge['id'],
             grossCents: (int) $transaction['amount'],
             processingFeeCents: (int) $transaction['fee'],
@@ -123,6 +132,8 @@ class StripeGateway implements PaymentGateway
             buyerPaidCents: isset($charge['amount']) ? (int) $charge['amount'] : null,
             buyerCurrency: isset($charge['currency']) ? strtolower((string) $charge['currency']) : null,
         );
+
+        return $purchase->sharesPayment() ? $settlement->shareFor($purchase) : $settlement;
     }
 
     /**

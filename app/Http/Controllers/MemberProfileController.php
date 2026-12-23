@@ -6,8 +6,8 @@ use App\Enums\Interest;
 use App\Http\Requests\MemberProfile\UpdateAccountRequest;
 use App\Http\Requests\MemberProfile\UpdateAvatarRequest;
 use App\Http\Requests\MemberProfile\UpdateMemberProfileRequest;
-use App\Models\Pond;
 use App\Models\User;
+use App\Support\Payments\FarmBall;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
@@ -19,7 +19,7 @@ class MemberProfileController extends Controller
     /**
      * Show a member's public profile: basic details plus Dreams, Fun, Treats and Boost.
      */
-    public function show(Request $request, User $user): Response
+    public function show(Request $request, User $user, FarmBall $farmBall): Response
     {
         $viewer = $request->user();
         $isOwnProfile = $viewer->is($user);
@@ -29,7 +29,8 @@ class MemberProfileController extends Controller
             'isOwnProfile' => $isOwnProfile,
             'canSendSparkBall' => ! $isOwnProfile && $user->isOpenToRomance() && $viewer->isAdult(),
             'recipient' => $user->toRecipient(),
-            'balls' => Pond::query()->published()->ordered()->get()->map->toCard(),
+            'balls' => $farmBall->ballsFor($viewer)->get()->map->toCard(),
+            'farmBall' => $farmBall->forToss($viewer),
             'openToss' => $request->boolean('toss') && ! $isOwnProfile,
         ]);
     }

@@ -38,6 +38,13 @@ class Pond extends Model
     public const SUGGESTED_AMOUNTS_CENTS = [500, 2000, 5000, 10000];
 
     /**
+     * The amounts offered for a Farm Ball: the Chick, the Rooster and the Tractor.
+     *
+     * @var list<int>
+     */
+    public const FARM_BALL_AMOUNTS_CENTS = [100, 500, 1000];
+
+    /**
      * Golf ball artwork in public/askupon/balls.
      *
      * @var list<string>
@@ -63,6 +70,8 @@ class Pond extends Model
         foreach (self::GOLF_BALLS as $color) {
             $artwork["golf-{$color}"] = "/askupon/balls/golf-{$color}.svg";
         }
+
+        $artwork['golf-farm'] = '/askupon/balls/golf-farm.webp';
 
         foreach (self::MARBLES as $value) {
             $artwork["marble-{$value}"] = "/quantum/images/ball-{$value}.png";
@@ -99,14 +108,14 @@ class Pond extends Model
     }
 
     /**
-     * Ponds members can choose from their dashboard.
+     * Ponds members can choose from their dashboard, in the categories on offer.
      *
      * @param  Builder<Pond>  $query
      */
     #[Scope]
     protected function published(Builder $query): void
     {
-        $query->where('is_published', true);
+        $query->where('is_published', true)->whereIn('category', PondCategory::offered());
     }
 
     /**
@@ -117,7 +126,7 @@ class Pond extends Model
     #[Scope]
     protected function onFrontend(Builder $query): void
     {
-        $query->where('is_published', true)->where('show_on_frontend', true);
+        $query->published()->where('show_on_frontend', true);
     }
 
     /**
@@ -127,6 +136,19 @@ class Pond extends Model
     protected function ordered(Builder $query): void
     {
         $query->orderBy('sort_order')->orderBy('id');
+    }
+
+    /**
+     * Whether members can toss this ball: it is published, in a category that is on offer.
+     */
+    public function canBeTossed(): bool
+    {
+        return $this->is_published && $this->category->isOffered();
+    }
+
+    public function isFarmBall(): bool
+    {
+        return $this->category === PondCategory::FARM;
     }
 
     public function imageUrl(): string
@@ -143,6 +165,10 @@ class Pond extends Model
      */
     public function suggestedAmounts(): array
     {
+        if ($this->isFarmBall()) {
+            return self::FARM_BALL_AMOUNTS_CENTS;
+        }
+
         return collect([...self::SUGGESTED_AMOUNTS_CENTS, $this->price_cents])
             ->filter(fn (int $cents): bool => $cents >= self::MINIMUM_AMOUNT_CENTS)
             ->unique()

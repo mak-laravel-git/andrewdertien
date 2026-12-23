@@ -170,7 +170,8 @@ class WalletSettlement
      */
     private function platformFee(PondPurchase $purchase, ChargeSettlement $charge): int
     {
-        if ($charge->currency === strtolower($purchase->currency)) {
+        // No fee was charged at checkout, so the minimum fee must not bring one back.
+        if ($purchase->fee_cents === 0 || $charge->currency === strtolower($purchase->currency)) {
             return $purchase->fee_cents;
         }
 
