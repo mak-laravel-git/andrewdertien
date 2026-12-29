@@ -82,7 +82,7 @@ const howItWorks = [
 ];
 
 /** 11:11 SOUL, Volume I: Just Texas. */
-const justTexasUrl = 'https://a.co/d/0bqz2TXG';
+const justTexasUrl = 'https://a.co/d/00Z85IPR';
 
 function golfBall(color: string): string {
     return `/askupon/balls/golf-${color}.svg`;
